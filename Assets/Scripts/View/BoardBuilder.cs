@@ -308,8 +308,14 @@ namespace Scripts.View
                 return Vector3.zero;
 
             Vector3 basePosition = boatTransform.position + new Vector3(0f, 0.66f, 0f);
-            float offset = (slot - (count - 1) * 0.5f) * 0.55f;
+            float seatSpacing = 0.55f * BoatSizeMultiplier();
+            float offset = (slot - (count - 1) * 0.5f) * seatSpacing;
             return basePosition + new Vector3(offset, 0f, 0f);
+        }
+
+        private float BoatSizeMultiplier()
+        {
+            return 1f + (Mathf.Max(1, level.BoatCapacity) - 1) * 0.5f;
         }
 
         private void RefreshLocationActors()
@@ -364,9 +370,8 @@ namespace Scripts.View
             GameObject result = Instantiate(element.Prefab);
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
 
-            int capacity = Mathf.Max(1, level.BoatCapacity);
             Vector3 scale = result.transform.localScale;
-            float sizeMultiplier = 1f + (capacity - 1) * 0.5f;
+            float sizeMultiplier = BoatSizeMultiplier();
             scale.x *= sizeMultiplier;
             scale.z *= sizeMultiplier;
             result.transform.localScale = scale;
