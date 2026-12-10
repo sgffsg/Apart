@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Scripts.Save
+namespace Scripts.Runtime
 {
     public static class BinarySerializer
     {

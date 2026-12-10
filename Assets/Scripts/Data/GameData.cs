@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 
-namespace Scripts.Save
+namespace Scripts.Data
 {
     [Serializable]
     public sealed class LevelResultData
@@ -22,6 +21,13 @@ namespace Scripts.Save
         public string dateLastPlayed = string.Empty;
         public List<LevelResultData> levelResults = new();
 
+        public void EnsureDefaults()
+        {
+            currentLevel = 1;
+            levelResults ??= new List<LevelResultData>();
+            levelResults.RemoveAll(r => r == null);
+        }
+        
         public LevelResultData GetResult(int levelIndex)
         {
             if (levelResults == null)
@@ -53,6 +59,8 @@ namespace Scripts.Save
 
         public LevelResultData RecordResult(int levelIndex, int crossings, int stars)
         {
+            EnsureDefaults();
+            
             LevelResultData result = GetResult(levelIndex);
             if (result == null)
             {
