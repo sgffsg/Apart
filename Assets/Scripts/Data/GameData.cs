@@ -23,7 +23,11 @@ namespace Scripts.Data
 
         public void EnsureDefaults()
         {
-            currentLevel = 1;
+            if (currentLevel < 1)
+            {
+                currentLevel = 1;
+            }
+
             levelResults ??= new List<LevelResultData>();
             levelResults.RemoveAll(r => r == null);
         }
@@ -54,7 +58,17 @@ namespace Scripts.Data
 
         public int GetTotalStars()
         {
-            return levelResults.Sum(r => r.bestStars);
+            if (levelResults == null)
+                return 0;
+
+            int total = 0;
+            for (int i = 0; i < levelResults.Count; i++)
+            {
+                if (levelResults[i] != null)
+                    total += levelResults[i].bestStars;
+            }
+
+            return total;
         }
 
         public LevelResultData RecordResult(int levelIndex, int crossings, int stars)

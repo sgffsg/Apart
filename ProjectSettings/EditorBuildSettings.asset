@@ -4,5 +4,14 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/StartScene.unity
+    guid: c3811ac46b2563040b24b3fc8d556dba
+  - enabled: 1
+    path: Assets/Scenes/HomeScene.unity
+    guid: dce2d0f4acb96304ca3d506fe0eef287
+  - enabled: 1
+    path: Assets/Scenes/GameScene.unity
+    guid: 9fc0d4010bbf28b4594072e72b8655ab
   m_configObjects: {}

@@ -85,6 +85,13 @@ namespace Scripts.Editor
             scroll = EditorGUILayout.BeginScrollView(scroll);
             DrawHeader();
             DrawLevelNavigation();
+
+            if (level == null)
+            {
+                EditorGUILayout.EndScrollView();
+                return;
+            }
+
             section = GUILayout.Toolbar(section, SectionTitles);
             DrawStatus();
             DrawValidationStrip();
@@ -205,8 +212,15 @@ namespace Scripts.Editor
                 RemoveLevel();
 
             EditorGUILayout.EndHorizontal();
+
+            if (level == null)
+                return;
+
+            int actorCount = level.Actors == null ? 0 : level.Actors.Count;
             GUILayout.Space(5f);
-            GUILayout.Label(level.LevelName + "  •  " + level.Actors.Count + " актор(ов)", EditorStyles.boldLabel);
+            GUILayout.Label(
+                (level.LevelName ?? "Без названия") + "  •  " + actorCount + " актор(ов)",
+                EditorStyles.boldLabel);
         }
 
         private void DrawValidationStrip()
@@ -577,6 +591,13 @@ namespace Scripts.Editor
         {
             if (database == null || level == null)
                 return;
+
+            if (database.GetLastLevelNumber() <= 1)
+            {
+                status = "Нельзя удалить последний уровень.";
+                statusType = MessageType.Warning;
+                return;
+            }
 
             Flush();
             database.RemoveLevel(currentLevel);

@@ -27,7 +27,19 @@ MonoBehaviour:
     - Id: finish
       DisplayName: Finish
       Type: 2
-    Actors: []
+    Actors:
+    - Id: chicken
+      DisplayName: "\u041A\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: start
+      TargetLocationId: finish
+    - Id: fox
+      DisplayName: "\u041B\u0438\u0441\u0430"
+      StartLocationId: start
+      TargetLocationId: finish
+    - Id: grain
+      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      StartLocationId: start
+      TargetLocationId: finish
     Conflicts:
-      size: 0
-      cells: 
+      size: 3
+      cells: 000101010000010000
