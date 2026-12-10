@@ -12,4 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bc1e6c94a80489082786e3b3beaaf1b, type: 3}
   m_Name: ActorGraphics
   m_EditorClassIdentifier: 
-  elements: []
+  elements:
+  - Id: chicken
+    Prefab: {fileID: 4147230726256649001, guid: 2e071add4c6e20342b147dccdbab4df0, type: 3}
+    Scale: 1
+  - Id: fox
+    Prefab: {fileID: 4338600002773496030, guid: f17c2c50201ad12439bd45d8bf6b8a6c, type: 3}
+    Scale: 1
+  - Id: grain
+    Prefab: {fileID: 4688506794355283794, guid: 66907ea68c31c5a4fa39b342d602af49, type: 3}
+    Scale: 1
+  - Id: dog
+    Prefab: {fileID: 2797918620151579388, guid: c958ae919fd6acf42b14a67e09ed107a, type: 3}
+    Scale: 1
+  - Id: cat
+    Prefab: {fileID: 4816842822448971576, guid: 3d68c872ec573ad48a2426dd4c3f8fbb, type: 3}
+    Scale: 1
+  - Id: goat
+    Prefab: {fileID: 2797918620151579388, guid: 2266903d092552d4f946d5eb461bf61d, type: 3}
+    Scale: 1
+  - Id: wolf
+    Prefab: {fileID: 4147230726256649001, guid: 0d3d738ecfd008c4093f3612e184c2a6, type: 3}
+    Scale: 1

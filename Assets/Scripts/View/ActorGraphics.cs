@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace View
+namespace Scripts.View
 {
     [Serializable]
     public sealed class ActorElement

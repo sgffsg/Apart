@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cd36abb0d90342d1a39e2f36b90617e3, type: 3}
   m_Name: BoatGraphics
   m_EditorClassIdentifier: 
-  elements: []
+  elements:
+  - Id: default
+    Prefab: {fileID: 8952652667333945145, guid: 73a3859ce4f353848ae0fe20f0d24b2a, type: 3}
+    Scale: 1
