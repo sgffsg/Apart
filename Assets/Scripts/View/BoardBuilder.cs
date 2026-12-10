@@ -363,6 +363,12 @@ namespace Scripts.View
 
             GameObject result = Instantiate(element.Prefab);
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
+
+            int capacity = Mathf.Max(1, level.BoatCapacity);
+            Vector3 scale = result.transform.localScale;
+            scale.x *= 1f + (capacity - 1) * 0.5f;
+            result.transform.localScale = scale;
+
             BoardVisuals.EnsureCollider(result);
             return result;
         }
