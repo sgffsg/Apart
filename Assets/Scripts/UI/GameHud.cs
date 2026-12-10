@@ -224,7 +224,6 @@ namespace Scripts.UI
                 return "?";
 
             Color color = actorGraphics == null ? Color.white : actorGraphics.GetColor(actor.Id);
-            // Preserve the material's hue while keeping names readable on a dark panel.
             Color.RGBToHSV(color, out float hue, out float saturation, out float brightness);
             color = Color.HSVToRGB(hue, saturation, Mathf.Max(brightness, 0.75f));
             string hex = ColorUtility.ToHtmlStringRGB(color);

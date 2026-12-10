@@ -90,7 +90,6 @@ namespace Scripts.Editor
             }
             else
             {
-                // Compare actual data so navigation and repaint never invalidate the result.
                 string before = JsonUtility.ToJson(draft);
                 switch (selectedTab)
                 {
@@ -236,9 +235,9 @@ namespace Scripts.Editor
         {
             var ids = new List<string> { actor.Id ?? "" };
             if (graphics != null && graphics.elements != null)
-                foreach (var element in graphics.elements)
-                    if (element != null && !string.IsNullOrEmpty(element.Id) && !ids.Contains(element.Id))
-                        ids.Add(element.Id);
+                foreach (var availableActor in graphics.elements)
+                    if (availableActor != null && !string.IsNullOrEmpty(availableActor.Id) && !ids.Contains(availableActor.Id))
+                        ids.Add(availableActor.Id);
             if (ids.Count == 1)
                 actor.Id = EditorGUILayout.TextField("ID из ActorGraphics", actor.Id);
             else
