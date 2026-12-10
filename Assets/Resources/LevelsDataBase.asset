@@ -19,7 +19,7 @@ MonoBehaviour:
     BoatMoveDuration: 0.45
     AllowEmptyBoat: 1
     ThreeStarCrossings: 7
-    TwoStarCrossings: 10
+    TwoStarCrossings: 9
     Locations:
     - Id: start
       DisplayName: Start
