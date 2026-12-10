@@ -243,6 +243,20 @@ namespace Scripts.Editor
                 actor.Id = EditorGUILayout.TextField("ID из ActorGraphics", actor.Id);
             else
                 actor.Id = ids[EditorGUILayout.Popup("Персонаж из каталога", 0, ids.ToArray())];
+
+            ActorElement element = graphics == null ? null : graphics.Get(actor.Id);
+            if (element?.Prefab == null)
+            {
+                EditorGUILayout.HelpBox("Для этого ID не назначен префаб в ActorGraphics.", MessageType.Warning);
+                return;
+            }
+
+            using (new EditorGUI.DisabledScope(true))
+                EditorGUILayout.ObjectField("Префаб", element.Prefab, typeof(GameObject), false);
+
+            Rect swatch = EditorGUILayout.GetControlRect();
+            EditorGUI.LabelField(new Rect(swatch.x, swatch.y, EditorGUIUtility.labelWidth, swatch.height), "Цвет префаба");
+            EditorGUI.DrawRect(new Rect(swatch.x + EditorGUIUtility.labelWidth, swatch.y + 2f, 64f, swatch.height - 4f), graphics.GetColor(actor.Id));
         }
 
         private string DrawLocationChoice(string label, string id)
@@ -275,11 +289,15 @@ namespace Scripts.Editor
                 return;
             }
             var names = new List<string>();
+            var colors = new List<Color>();
             foreach (var actor in draft.Actors)
+            {
                 names.Add(actor?.DisplayName ?? "Пустой персонаж");
+                colors.Add(graphics == null ? Color.white : graphics.GetColor(actor?.Id));
+            }
             Rect rect = GUILayoutUtility.GetRect(position.width - 30, ConflictGridGUI.GetHeight(names.Count));
             ConflictGridGUI.Draw(rect, names, names.Count, draft.Conflicts.IsIncompatible,
-                (a, b, value) => { draft.Conflicts.SetIncompatible(a, b, value); dirty = true; validationResult = null; });
+                (a, b, value) => { draft.Conflicts.SetIncompatible(a, b, value); dirty = true; validationResult = null; }, colors);
         }
 
         private void DrawValidation()

@@ -35,5 +35,25 @@ namespace Scripts.View
 
             return null;
         }
+
+        public Color GetColor(string id)
+        {
+            ActorElement element = Get(id);
+            if (element?.Prefab == null)
+                return Color.white;
+
+            Renderer renderer = element.Prefab.GetComponentInChildren<Renderer>();
+            Material material = renderer == null ? null : renderer.sharedMaterial;
+            if (material == null)
+                return Color.white;
+
+            if (material.HasProperty("_BaseColor"))
+                return material.GetColor("_BaseColor");
+
+            if (material.HasProperty("_Color"))
+                return material.GetColor("_Color");
+
+            return Color.white;
+        }
     }
 }

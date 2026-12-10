@@ -20,7 +20,8 @@ namespace Scripts.Editor
             IList<string> names,
             int size,
             Func<int, int, bool> get,
-            Action<int, int, bool> set)
+            Action<int, int, bool> set,
+            IList<Color> colors = null)
         {
             if (size <= 0)
                 return;
@@ -54,6 +55,8 @@ namespace Scripts.Editor
             for (int column = 0; column < size; column++)
             {
                 Rect cellRect = new Rect(rect.x + rowLabelWidth + column * cellWidth, rect.y, cellWidth, HeaderHeight);
+                if (colors != null && column < colors.Count)
+                    EditorGUI.DrawRect(new Rect(cellRect.x + 2f, cellRect.y + HeaderHeight - 3f, cellRect.width - 4f, 2f), colors[column]);
                 GUI.Label(cellRect, new GUIContent(NameAt(names, column), NameAt(names, column)), headerStyle);
             }
 
@@ -62,6 +65,9 @@ namespace Scripts.Editor
                 float y = rect.y + HeaderHeight + row * CellHeight;
                 Rect labelRect = new Rect(rect.x, y, Mathf.Max(20f, rowLabelWidth - 4f), CellHeight);
                 string rowName = NameAt(names, row);
+                if (colors != null && row < colors.Count)
+                    EditorGUI.DrawRect(new Rect(labelRect.x, labelRect.y + 3f, 5f, CellHeight - 6f), colors[row]);
+                labelRect.xMin += 8f;
                 GUI.Label(labelRect, new GUIContent(rowName, rowName), rowStyle);
 
                 for (int column = 0; column < size; column++)

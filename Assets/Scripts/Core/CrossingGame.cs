@@ -135,7 +135,7 @@ namespace Scripts.Core
         private void BuildHud()
         {
 
-            hud.Initialize(level, manager.Data.GetBestStars(levelNumber), levelCount, RestartLevel, GoHome, NextLevel);
+            hud.Initialize(level, AssetLoader.Actors, manager.Data.GetBestStars(levelNumber), levelCount, RestartLevel, GoHome, NextLevel);
         }
 
         private void UpdateHud()
@@ -203,7 +203,7 @@ namespace Scripts.Core
             {
                 if (state.HasConflictAtBoatLocation(out int first, out int second))
                 {
-                    HandleLoss(first, second, reason);
+                    HandleLoss(first, second);
                     return;
                 }
 
@@ -239,7 +239,7 @@ namespace Scripts.Core
             SetPhase(Phase.Playing);
         }
 
-        private void HandleLoss(int first, int second, string reason)
+        private void HandleLoss(int first, int second)
         {
             SetPhase(Phase.Lost);
 
@@ -247,7 +247,7 @@ namespace Scripts.Core
                 board.ShakeActors(first, second, 0.55f);
 
             if (hud != null)
-                hud.ShowLoss(reason, 2.6f, RestartLevel);
+                hud.ShowConflictLoss(level.GetActor(first), level.GetActor(second), 2.6f, RestartLevel);
         }
 
         private void HandleWin()
