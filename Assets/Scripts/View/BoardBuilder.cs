@@ -366,7 +366,9 @@ namespace Scripts.View
 
             int capacity = Mathf.Max(1, level.BoatCapacity);
             Vector3 scale = result.transform.localScale;
-            scale.x *= 1f + (capacity - 1) * 0.5f;
+            float sizeMultiplier = 1f + (capacity - 1) * 0.5f;
+            scale.x *= sizeMultiplier;
+            scale.z *= sizeMultiplier;
             result.transform.localScale = scale;
 
             BoardVisuals.EnsureCollider(result);
