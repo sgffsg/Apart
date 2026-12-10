@@ -151,6 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78ec7ebcbadd41c8ad416f9735154ef9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  sceneTransitionPrefab: {fileID: 6470739470171658284, guid: 326a039c8e532564d96a342ac9c7ea02, type: 3}
 --- !u!4 &120236318
 Transform:
   m_ObjectHideFlags: 0
