@@ -21,6 +21,7 @@ namespace Scripts.View
         private readonly List<ActorView> actorViews = new List<ActorView>();
         private List<int>[] locationActors;
         private Transform boatTransform;
+        private Transform contentRoot;
         private bool boatAnimating;
         private float shakeTime;
         private int shakeFirst = -1;
@@ -31,6 +32,9 @@ namespace Scripts.View
 
         public void Build(LevelData levelData, CrossingState crossingState, ActorGraphics actors, LocationGraphics locations, BoatGraphics boat)
         {
+            Clear();
+            contentRoot = new GameObject("Board Content").transform;
+            contentRoot.SetParent(transform, false);
             level = levelData;
             state = crossingState;
             actorGraphics = actors;
@@ -44,9 +48,43 @@ namespace Scripts.View
             InitializeTargets();
         }
 
+        public void Clear()
+        {
+            if (contentRoot != null)
+            {
+                contentRoot.gameObject.SetActive(false);
+                Destroy(contentRoot.gameObject);
+            }
+            locationViews.Clear();
+            actorViews.Clear();
+            boatTransform = null;
+            state = null;
+            boatAnimating = false;
+            shakeTime = 0;
+        }
+
+        public System.Collections.IEnumerator AnimateCrossing(int destination, float duration)
+        {
+            boatAnimating = true;
+            Vector3 origin = GetBoatCurrentPosition();
+            Vector3 target = GetBoatPosition(destination);
+            float elapsed = 0;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                Vector3 position = Vector3.Lerp(origin, target, Mathf.SmoothStep(0, 1, progress));
+                position.y += Mathf.Sin(progress * Mathf.PI) * 0.35f;
+                SetBoatPosition(position);
+                yield return null;
+            }
+            SetBoatPosition(target);
+            boatAnimating = false;
+        }
+
         public Vector3 GetBoatPosition(int locationIndex)
         {
-            if (locationIndex < 0 || locationIndex >= locationViews.Count)
+            if (locationIndex < 0 || locationIndex >= locationViews.Count || locationViews[locationIndex] == null)
                 return Vector3.zero;
 
             return locationViews[locationIndex].AnchorPosition + new Vector3(0f, -0.15f, -4f);
@@ -85,7 +123,7 @@ namespace Scripts.View
 
             GameObject water = Instantiate(waterPrefab);
             water.name = "Water";
-            water.transform.SetParent(transform, false);
+            water.transform.SetParent(contentRoot, false);
         }
 
         private void BuildLocations()
@@ -114,7 +152,7 @@ namespace Scripts.View
                 }
 
                 locationObject.name = "Location_" + location.Id;
-                locationObject.transform.SetParent(transform, false);
+                locationObject.transform.SetParent(contentRoot, false);
                 locationObject.transform.position = position;
 
                 LocationView view = locationObject.GetComponent<LocationView>();
@@ -124,7 +162,7 @@ namespace Scripts.View
                 view.AnchorPosition = position;
                 locationViews.Add(view);
 
-                CreateWorldLabel(location.DisplayName, position + new Vector3(0f, 2.3f, 0f));
+                BoardVisuals.CreateWorldLabel(contentRoot, location.DisplayName, position + new Vector3(0f, 2.3f, 0f));
             }
         }
 
@@ -151,7 +189,7 @@ namespace Scripts.View
                 }
 
                 actorObject.name = "Actor_" + actor.Id;
-                actorObject.transform.SetParent(transform, false);
+                actorObject.transform.SetParent(contentRoot, false);
 
                 ActorView view = actorObject.GetComponent<ActorView>();
                 if (view == null)
@@ -172,7 +210,7 @@ namespace Scripts.View
             }
 
             boatObject.name = "Boat";
-            boatObject.transform.SetParent(transform, false);
+            boatObject.transform.SetParent(contentRoot, false);
             boatTransform = boatObject.transform;
             boatTransform.position = GetBoatPosition(state == null ? 0 : state.BoatLocationIndex);
 
@@ -182,42 +220,7 @@ namespace Scripts.View
 
         private void InitializeTargets()
         {
-            if (state == null || level == null)
-                return;
-
-            EnsureLocationLists();
-            for (int i = 0; i < locationActors.Length; i++)
-                locationActors[i].Clear();
-
-            for (int i = 0; i < state.ActorLocations.Length; i++)
-            {
-                int location = state.ActorLocations[i];
-                if (location >= 0 && location < locationActors.Length)
-                    locationActors[location].Add(i);
-            }
-
-            for (int locationIndex = 0; locationIndex < locationActors.Length; locationIndex++)
-            {
-                List<int> actors = locationActors[locationIndex];
-                for (int i = 0; i < actors.Count; i++)
-                {
-                    int actorIndex = actors[i];
-                    if (actorIndex < 0 || actorIndex >= actorViews.Count || actorViews[actorIndex] == null)
-                        continue;
-
-                    Vector3 position = GetLocationStandPosition(locationIndex, i, actors.Count);
-                    actorViews[actorIndex].transform.position = position;
-                }
-            }
-
-            for (int i = 0; i < state.BoatPassengers.Count; i++)
-            {
-                int actorIndex = state.BoatPassengers[i];
-                if (actorIndex < 0 || actorIndex >= actorViews.Count || actorViews[actorIndex] == null)
-                    continue;
-
-                actorViews[actorIndex].transform.position = GetBoatStandPosition(i, state.BoatPassengers.Count);
-            }
+            UpdateActorPositions(true);
         }
 
         private void Update()
@@ -238,16 +241,12 @@ namespace Scripts.View
                 boatTransform.position = Vector3.Lerp(boatTransform.position, boatTarget, boatBlend);
             }
 
-            EnsureLocationLists();
-            for (int i = 0; i < locationActors.Length; i++)
-                locationActors[i].Clear();
+            UpdateActorPositions(false);
+        }
 
-            for (int i = 0; i < state.ActorLocations.Length; i++)
-            {
-                int location = state.ActorLocations[i];
-                if (location >= 0 && location < locationActors.Length)
-                    locationActors[location].Add(i);
-            }
+        private void UpdateActorPositions(bool immediate)
+        {
+            RefreshLocationActors();
 
             for (int locationIndex = 0; locationIndex < locationActors.Length; locationIndex++)
             {
@@ -256,7 +255,7 @@ namespace Scripts.View
                 {
                     int actorIndex = actors[i];
                     Vector3 target = GetLocationStandPosition(locationIndex, i, actors.Count);
-                    ApplyActorPosition(actorIndex, target);
+                    ApplyActorPosition(actorIndex, target, immediate);
                 }
             }
 
@@ -265,14 +264,20 @@ namespace Scripts.View
             {
                 int actorIndex = state.BoatPassengers[i];
                 Vector3 target = GetBoatStandPosition(i, passengerCount);
-                ApplyActorPosition(actorIndex, target);
+                ApplyActorPosition(actorIndex, target, immediate);
             }
         }
 
-        private void ApplyActorPosition(int actorIndex, Vector3 target)
+        private void ApplyActorPosition(int actorIndex, Vector3 target, bool immediate)
         {
             if (actorIndex < 0 || actorIndex >= actorViews.Count || actorViews[actorIndex] == null)
                 return;
+
+            if (immediate)
+            {
+                actorViews[actorIndex].transform.position = target;
+                return;
+            }
 
             target.y += Mathf.Sin(Time.time * 2.2f + actorIndex * 0.9f) * 0.035f;
             if (shakeTime > 0f && (actorIndex == shakeFirst || actorIndex == shakeSecond))
@@ -307,6 +312,21 @@ namespace Scripts.View
             return basePosition + new Vector3(offset, 0f, 0f);
         }
 
+        private void RefreshLocationActors()
+        {
+            EnsureLocationLists();
+            for (int i = 0; i < locationActors.Length; i++)
+                locationActors[i].Clear();
+
+            for (int i = 0; i < state.ActorLocations.Count; i++)
+            {
+                int location = state.ActorLocations[i];
+                if (location >= 0 && location < locationActors.Length)
+                    locationActors[location].Add(i);
+            }
+
+        }
+
         private void EnsureLocationLists()
         {
             int count = level == null || level.Locations == null ? 0 : level.Locations.Count;
@@ -331,7 +351,7 @@ namespace Scripts.View
 
             GameObject result = Instantiate(element.Prefab);
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
-            EnsureCollider(result);
+            BoardVisuals.EnsureCollider(result);
             return result;
         }
 
@@ -343,7 +363,7 @@ namespace Scripts.View
 
             GameObject result = Instantiate(element.Prefab);
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
-            EnsureCollider(result);
+            BoardVisuals.EnsureCollider(result);
             return result;
         }
 
@@ -358,71 +378,9 @@ namespace Scripts.View
 
             GameObject result = Instantiate(element.Prefab);
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
-            EnsureCollider(result);
+            BoardVisuals.EnsureCollider(result);
             return result;
         }
 
-        private void EnsureCollider(GameObject target)
-        {
-            if (target.GetComponentInChildren<Collider>() != null)
-                return;
-
-            BoxCollider boxCollider = target.AddComponent<BoxCollider>();
-            Renderer[] renderers = target.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0)
-            {
-                boxCollider.size = Vector3.one;
-                return;
-            }
-
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-                bounds.Encapsulate(renderers[i].bounds);
-
-            Vector3 lossyScale = target.transform.lossyScale;
-            boxCollider.center = target.transform.InverseTransformPoint(bounds.center);
-            boxCollider.size = new Vector3(
-                bounds.size.x / Mathf.Max(0.0001f, Mathf.Abs(lossyScale.x)),
-                bounds.size.y / Mathf.Max(0.0001f, Mathf.Abs(lossyScale.y)),
-                bounds.size.z / Mathf.Max(0.0001f, Mathf.Abs(lossyScale.z)));
-        }
-
-        private void CreateWorldLabel(string text, Vector3 position)
-        {
-            string content = string.IsNullOrEmpty(text) ? "?" : text;
-            GameObject labelObject = new GameObject("Label_" + content, typeof(TextMesh));
-            labelObject.transform.SetParent(transform, false);
-            labelObject.transform.position = position;
-
-            TextMesh textMesh = labelObject.GetComponent<TextMesh>();
-            textMesh.text = content;
-            textMesh.font = GetDefaultFont();
-            textMesh.fontSize = 48;
-            textMesh.characterSize = 0.1f;
-            textMesh.anchor = TextAnchor.MiddleCenter;
-            textMesh.alignment = TextAlignment.Center;
-            textMesh.color = new Color(1f, 1f, 1f, 0.92f);
-
-            MeshRenderer renderer = labelObject.GetComponent<MeshRenderer>();
-            if (textMesh.font != null)
-                renderer.sharedMaterial = textMesh.font.material;
-
-            labelObject.AddComponent<Billboard>();
-        }
-
-        private static Font cachedFont;
-
-        private static Font GetDefaultFont()
-        {
-            if (cachedFont != null)
-                return cachedFont;
-
-            cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (cachedFont == null)
-                cachedFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            if (cachedFont == null)
-                cachedFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Liberation Sans" }, 48);
-            return cachedFont;
-        }
     }
 }

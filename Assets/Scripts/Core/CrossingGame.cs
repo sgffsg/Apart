@@ -23,7 +23,8 @@ namespace Scripts.Core
         private CrossingState state;
         private int levelNumber;
         private int levelCount;
-        private bool moving;
+        private enum Phase { Loading, Playing, Crossing, Won, Lost, Error }
+        private Phase phase;
 
         private void Start()
         {
@@ -42,6 +43,12 @@ namespace Scripts.Core
 
         private void BuildGame()
         {
+            SetPhase(Phase.Loading);
+            if (board == null || pointerInput == null || hud == null)
+            {
+                ShowFatal("Назначьте BoardBuilder, PointerInput и GameHud в сцене.");
+                return;
+            }
             manager = GameManager.EnsureExists();
             AssetLoader.Load();
             levelsDatabase = AssetLoader.Levels;
@@ -67,6 +74,13 @@ namespace Scripts.Core
                 return;
             }
 
+            var solution = CrossingSolver.Solve(level);
+            if (!solution.IsSolvable)
+            {
+                ShowFatal("Уровень не готов к запуску: " + solution.Message);
+                return;
+            }
+
             state = new CrossingState(level);
             SetupCamera();
             BuildBoard();
@@ -74,8 +88,13 @@ namespace Scripts.Core
             BuildHud();
             UpdateHud();
 
-            if (hud != null)
-                hud.ShowMessage("Тап по актору — посадка или высадка. Свайп по воде — переправа.", false);
+            SetPhase(Phase.Playing);
+            if (state.IsComplete)
+            {
+                HandleWin();
+                return;
+            }
+            hud.ShowMessage("Тап по актору — посадка или высадка. Свайп по воде — переправа.", false);
         }
 
         private void SetupCamera()
@@ -102,27 +121,12 @@ namespace Scripts.Core
 
         private void BuildBoard()
         {
-            if (board == null)
-            {
-                ShowFatal("BoardBuilder не назначен в сцене.");
-                return;
-            }
 
             board.Build(level, state, AssetLoader.Actors, AssetLoader.Locations, AssetLoader.Boat);
         }
 
         private void SetupPointerInput()
         {
-            if (pointerInput == null)
-            {
-                ShowFatal("PointerInput не назначен в сцене.");
-                return;
-            }
-
-            pointerInput.Tapped -= OnTapped;
-            pointerInput.Swiped -= OnSwiped;
-            pointerInput.Panned -= OnPanned;
-
             pointerInput.Tapped += OnTapped;
             pointerInput.Swiped += OnSwiped;
             pointerInput.Panned += OnPanned;
@@ -130,11 +134,6 @@ namespace Scripts.Core
 
         private void BuildHud()
         {
-            if (hud == null)
-            {
-                ShowFatal("GameHud не назначен в сцене.");
-                return;
-            }
 
             hud.Initialize(level, manager.Data.GetBestStars(levelNumber), levelCount, RestartLevel, GoHome, NextLevel);
         }
@@ -217,28 +216,8 @@ namespace Scripts.Core
 
         private IEnumerator AnimateMove(int destination)
         {
-            moving = true;
-            pointerInput.Enabled = false;
-            board.SetBoatAnimating(true);
-
-            Vector3 origin = board.GetBoatCurrentPosition();
-            Vector3 destinationPosition = board.GetBoatPosition(destination);
-            float duration = Mathf.Max(0.1f, level.BoatMoveDuration);
-            float elapsed = 0f;
-
-            while (elapsed < duration)
-            {
-                elapsed += Time.deltaTime;
-                float progress = Mathf.Clamp01(elapsed / duration);
-                float smooth = Mathf.SmoothStep(0f, 1f, progress);
-                Vector3 position = Vector3.Lerp(origin, destinationPosition, smooth);
-                position.y += Mathf.Sin(progress * Mathf.PI) * 0.35f;
-                board.SetBoatPosition(position);
-                yield return null;
-            }
-
-            board.SetBoatPosition(destinationPosition);
-            board.SetBoatAnimating(false);
+            SetPhase(Phase.Crossing);
+            yield return board.AnimateCrossing(destination, level.BoatMoveDuration);
 
             bool moved = state.MoveTo(destination);
             UpdateHud();
@@ -247,8 +226,7 @@ namespace Scripts.Core
             {
                 hud.ShowMessage("Переправа не удалась.", true);
                 board.SetBoatPosition(board.GetBoatPosition(state.BoatLocationIndex));
-                moving = false;
-                pointerInput.Enabled = true;
+                SetPhase(Phase.Playing);
                 yield break;
             }
 
@@ -258,15 +236,12 @@ namespace Scripts.Core
                 yield break;
             }
 
-            moving = false;
-            pointerInput.Enabled = true;
+            SetPhase(Phase.Playing);
         }
 
         private void HandleLoss(int first, int second, string reason)
         {
-            moving = true;
-            if (pointerInput != null)
-                pointerInput.Enabled = false;
+            SetPhase(Phase.Lost);
 
             if (board != null)
                 board.ShakeActors(first, second, 0.55f);
@@ -277,6 +252,7 @@ namespace Scripts.Core
 
         private void HandleWin()
         {
+            SetPhase(Phase.Won);
             int stars = state.Stars();
             int crossings = state.Crossings;
             manager.RecordCompletion(levelNumber, crossings, stars, levelCount);
@@ -285,12 +261,11 @@ namespace Scripts.Core
             int bestCrossings = result == null ? crossings : result.bestCrossings;
             bool hasNext = levelNumber < levelCount;
             hud.ShowWin(stars, crossings, bestCrossings, hasNext, NextLevel, RestartLevel, GoHome);
-            pointerInput.Enabled = false;
         }
 
         private void OnPanned(Vector2 delta)
         {
-            if (moving || cameraRig == null || hud == null || hud.IsBlockingInput)
+            if (!CanAcceptInput() || cameraRig == null)
                 return;
 
             cameraRig.Pan(delta);
@@ -298,13 +273,14 @@ namespace Scripts.Core
 
         private bool CanAcceptInput()
         {
-            return pointerInput != null
-                && pointerInput.Enabled
-                && !moving
-                && state != null
-                && !state.IsComplete
-                && hud != null
-                && !hud.IsBlockingInput;
+            return phase == Phase.Playing && !hud.IsBlockingInput;
+        }
+
+        private void SetPhase(Phase value)
+        {
+            phase = value;
+            if (pointerInput != null)
+                pointerInput.Enabled = value == Phase.Playing;
         }
 
         private void NextLevel()
@@ -331,6 +307,7 @@ namespace Scripts.Core
 
         private void ShowFatal(string message)
         {
+            SetPhase(Phase.Error);
             Debug.LogError(message);
         }
     }

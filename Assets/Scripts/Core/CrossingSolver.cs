@@ -76,74 +76,50 @@ namespace Scripts.Core
                 return result;
             }
 
-            bool explicitRoutes = HasExplicitRoutes(level);
+            var queue = new Queue<int[]>();
+            var parents = new Dictionary<string, int[]>();
+            queue.Enqueue(start);
+            parents.Add(StateKey(start), null);
 
-            List<List<int[]>> paths = new List<List<int[]>>();
-            List<int[]> initialPath = new List<int[]> { start };
-            paths.Add(initialPath);
-
-            HashSet<string> visited = new HashSet<string>();
-            visited.Add(StateKey(start));
-
-            int expanded = 0;
-            while (paths.Count > 0)
+            while (queue.Count > 0)
             {
-                List<List<int[]>> nextPaths = new List<List<int[]>>();
-
-                for (int pathIndex = 0; pathIndex < paths.Count; pathIndex++)
+                if (result.ExpandedStates >= maxExpandedStates)
                 {
-                    List<int[]> path = paths[pathIndex];
-                    int[] last = path[path.Count - 1];
-
-                    foreach (int[] next in Steps(level, last, explicitRoutes))
-                    {
-                        string key = StateKey(next);
-                        if (!visited.Add(key))
-                            continue;
-
-                        if (ContainsState(path, next))
-                            continue;
-
-                        expanded++;
-                        if (expanded > maxExpandedStates)
-                        {
-                            result.Message = "Search limit reached.";
-                            result.ExpandedStates = expanded;
-                            return result;
-                        }
-
-                        List<int[]> nextPath = new List<int[]>(path);
-                        nextPath.Add(next);
-
-                        if (CrossingRules.IsWin(level, ActorsOf(next), next[0]))
-                        {
-                            result.IsSolvable = true;
-                            result.MinimumCrossings = nextPath.Count - 1;
-                            result.ExpandedStates = expanded;
-                            result.Path = nextPath;
-                            result.Message = "Solved in " + result.MinimumCrossings + " crossings.";
-                            return result;
-                        }
-
-                        nextPaths.Add(nextPath);
-                    }
+                    result.Message = "Search limit reached; solvability is unknown.";
+                    return result;
                 }
-
-                paths = nextPaths;
+                int[] current = queue.Dequeue();
+                result.ExpandedStates++;
+                foreach (int[] next in Steps(level, current))
+                {
+                    string key = StateKey(next);
+                    if (parents.ContainsKey(key))
+                        continue;
+                    parents.Add(key, current);
+                    if (CrossingRules.IsWin(level, ActorsOf(next), next[0]))
+                    {
+                        for (int[] step = next; step != null; step = parents[StateKey(step)])
+                            result.Path.Add(step);
+                        result.Path.Reverse();
+                        result.IsSolvable = true;
+                        result.MinimumCrossings = result.Path.Count - 1;
+                        result.Message = "Solved in " + result.MinimumCrossings + " crossings.";
+                        return result;
+                    }
+                    queue.Enqueue(next);
+                }
             }
-
             result.Message = "No solution exists.";
-            result.ExpandedStates = expanded;
             return result;
         }
 
-        private static IEnumerable<int[]> Steps(LevelData level, int[] state, bool explicitRoutes)
+        private static IEnumerable<int[]> Steps(LevelData level, int[] state)
         {
             int boat = state[0];
             int actorCount = state.Length - 1;
 
             List<int> neighbours = new List<int>();
-            GetNeighbours(level, boat, explicitRoutes, neighbours);
+            level.GetAdjacentLocationIndices(boat, neighbours);
             if (neighbours.Count == 0)
                 yield break;
 
@@ -214,41 +190,6 @@ namespace Scripts.Core
             }
         }
 
-        private static bool HasExplicitRoutes(LevelData level)
-        {
-            if (level.Locations == null || level.Locations.Count < 2)
-                return false;
-
-            List<int> buffer = new List<int>();
-            for (int location = 0; location < level.Locations.Count; location++)
-            {
-                level.GetAdjacentLocationIndices(location, buffer);
-                if (buffer.Count > 0)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static void GetNeighbours(LevelData level, int locationIndex, bool explicitRoutes, List<int> result)
-        {
-            if (explicitRoutes)
-            {
-                level.GetAdjacentLocationIndices(locationIndex, result);
-                return;
-            }
-
-            result.Clear();
-            if (level.Locations == null)
-                return;
-
-            if (locationIndex > 0)
-                result.Add(locationIndex - 1);
-
-            if (locationIndex < level.Locations.Count - 1)
-                result.Add(locationIndex + 1);
-        }
-
         private static string StateKey(int[] state)
         {
             StringBuilder builder = new StringBuilder(state.Length * 3);
@@ -260,31 +201,6 @@ namespace Scripts.Core
             }
 
             return builder.ToString();
-        }
-
-        private static bool ContainsState(List<int[]> path, int[] state)
-        {
-            for (int pathIndex = 0; pathIndex < path.Count; pathIndex++)
-            {
-                if (SameState(path[pathIndex], state))
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static bool SameState(int[] first, int[] second)
-        {
-            if (first.Length != second.Length)
-                return false;
-
-            for (int i = 0; i < first.Length; i++)
-            {
-                if (first[i] != second[i])
-                    return false;
-            }
-
-            return true;
         }
 
         private static int[] ActorsOf(int[] state)

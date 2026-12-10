@@ -9,53 +9,49 @@ namespace Scripts.Core
         private readonly List<int> boatPassengers = new List<int>();
 
         public LevelData Level { get; }
-        public int[] ActorLocations { get; private set; }
+        private int[] actorLocations;
+        public IReadOnlyList<int> ActorLocations { get; private set; }
         public int BoatLocationIndex { get; private set; }
         public int Crossings { get; private set; }
         public bool IsComplete { get; private set; }
 
-        public int BoatCapacity => Level == null ? 1 : Level.BoatCapacity;
-        public bool AllowEmptyBoat => Level == null || Level.AllowEmptyBoat;
+        public int BoatCapacity => Level.BoatCapacity;
+        public bool AllowEmptyBoat => Level.AllowEmptyBoat;
         public int PassengerCount => boatPassengers.Count;
 
-        public IReadOnlyList<int> BoatPassengers => boatPassengers;
+        public IReadOnlyList<int> BoatPassengers { get; }
 
         public CrossingState(LevelData level)
         {
-            Level = level;
+            var errors = LevelValidator.Validate(level);
+            if (errors.Count > 0)
+                throw new System.ArgumentException(string.Join(" ", errors), nameof(level));
+            Level = level.Clone();
+            BoatPassengers = boatPassengers.AsReadOnly();
             Reset();
         }
 
         public void Reset()
         {
-            if (Level == null || Level.Actors == null)
-            {
-                ActorLocations = new int[0];
-                BoatLocationIndex = -1;
-                Crossings = 0;
-                IsComplete = false;
-                boatPassengers.Clear();
-                return;
-            }
-
-            ActorLocations = new int[Level.Actors.Count];
+            actorLocations = new int[Level.Actors.Count];
+            ActorLocations = System.Array.AsReadOnly(actorLocations);
             int boatStart = Level.BoatStartLocationIndex;
             for (int i = 0; i < Level.Actors.Count; i++)
             {
                 int startIndex = Level.GetLocationIndex(Level.Actors[i].StartLocationId);
-                ActorLocations[i] = startIndex >= 0 ? startIndex : boatStart;
+                actorLocations[i] = startIndex;
             }
 
             BoatLocationIndex = boatStart;
             Crossings = 0;
-            IsComplete = false;
+            IsComplete = CrossingRules.IsWin(Level, ActorLocations, BoatLocationIndex);
             boatPassengers.Clear();
         }
 
         public int GetActorLocation(int actorIndex)
         {
-            if (ActorLocations == null || actorIndex < 0 || actorIndex >= ActorLocations.Length)
-                return -1;
+            if (ActorLocations == null || actorIndex < 0 || actorIndex >= actorLocations.Length)
+                return CrossingRules.UnknownLocation;
 
             return ActorLocations[actorIndex];
         }
@@ -82,7 +78,7 @@ namespace Scripts.Core
             if (!CanBoard(actorIndex))
                 return false;
 
-            ActorLocations[actorIndex] = CrossingRules.InBoat;
+            actorLocations[actorIndex] = CrossingRules.InBoat;
             boatPassengers.Add(actorIndex);
             return true;
         }
@@ -97,7 +93,7 @@ namespace Scripts.Core
             if (!CanDisembark(actorIndex))
                 return false;
 
-            ActorLocations[actorIndex] = BoatLocationIndex;
+            actorLocations[actorIndex] = BoatLocationIndex;
             boatPassengers.Remove(actorIndex);
             return true;
         }
@@ -105,7 +101,7 @@ namespace Scripts.Core
         public void DisembarkAll()
         {
             for (int i = boatPassengers.Count - 1; i >= 0; i--)
-                ActorLocations[boatPassengers[i]] = BoatLocationIndex;
+                actorLocations[boatPassengers[i]] = BoatLocationIndex;
 
             boatPassengers.Clear();
         }
@@ -121,6 +117,12 @@ namespace Scripts.Core
             if (IsComplete)
             {
                 reason = "Уровень уже завершён.";
+                return false;
+            }
+
+            if (CrossingRules.HasUnsupervisedConflict(Level, ActorLocations, BoatLocationIndex, out _))
+            {
+                reason = "На другой локации уже есть конфликт без присмотра.";
                 return false;
             }
 
@@ -142,45 +144,19 @@ namespace Scripts.Core
         public bool TryGetMoveDestination(int direction, out int destinationIndex)
         {
             destinationIndex = -1;
-            if (Level == null || direction == 0)
+            if (direction == 0)
                 return false;
 
-            List<int> adjacent = new List<int>();
-            Level.GetAdjacentLocationIndices(BoatLocationIndex, adjacent);
-            if (adjacent.Count == 0)
-                return false;
-
-            int best = direction > 0 ? int.MaxValue : int.MinValue;
-            for (int i = 0; i < adjacent.Count; i++)
-            {
-                int candidate = adjacent[i];
-                if (direction > 0)
-                {
-                    if (candidate > BoatLocationIndex && candidate < best)
-                        best = candidate;
-                }
-                else
-                {
-                    if (candidate < BoatLocationIndex && candidate > best)
-                        best = candidate;
-                }
-            }
-
-            if (best == int.MaxValue || best == int.MinValue)
-                return false;
-
-            destinationIndex = best;
-            return true;
+            destinationIndex = BoatLocationIndex + (direction > 0 ? 1 : -1);
+            return CrossingRules.AreAdjacent(Level, BoatLocationIndex, destinationIndex);
         }
 
         public bool MoveTo(int destinationIndex)
         {
-            if (IsComplete || Level == null)
+            if (IsComplete)
                 return false;
 
-            List<int> adjacent = new List<int>();
-            Level.GetAdjacentLocationIndices(BoatLocationIndex, adjacent);
-            if (!adjacent.Contains(destinationIndex))
+            if (!CrossingRules.AreAdjacent(Level, BoatLocationIndex, destinationIndex))
                 return false;
 
             if (!CanDepart(out _))
@@ -200,12 +176,12 @@ namespace Scripts.Core
 
         public int Stars()
         {
-            return Level == null ? 1 : Level.CalculateStars(Crossings);
+            return Level.CalculateStars(Crossings);
         }
 
         public string GetActorName(int actorIndex)
         {
-            ActorData actor = Level == null ? null : Level.GetActor(actorIndex);
+            ActorData actor = Level.GetActor(actorIndex);
             return actor == null ? "Actor" : actor.DisplayName;
         }
     }

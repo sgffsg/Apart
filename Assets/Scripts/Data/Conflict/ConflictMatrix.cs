@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Scripts.Data.Conflict
@@ -10,105 +11,76 @@ namespace Scripts.Data.Conflict
         [SerializeField] private bool[] cells = Array.Empty<bool>();
 
         public int Size => size;
+        public bool IsValid
+        {
+            get
+            {
+                if (size < 0 || cells == null || cells.Length != (long)size * size)
+                    return false;
+                for (int a = 0; a < size; a++)
+                {
+                    if (cells[a * size + a])
+                        return false;
+                    for (int b = a + 1; b < size; b++)
+                        if (cells[a * size + b] != cells[b * size + a])
+                            return false;
+                }
+                return true;
+            }
+        }
+
+        public bool IsIncompatible(int first, int second)
+        {
+            if (!Contains(first) || !Contains(second) || first == second)
+                return false;
+            int index = first * size + second;
+            return cells != null && index < cells.Length && cells[index];
+        }
+
+        public void SetIncompatible(int first, int second, bool incompatible)
+        {
+            if (!Contains(first) || !Contains(second) || first == second)
+                return;
+            EnsureSize(size);
+            cells[first * size + second] = incompatible;
+            cells[second * size + first] = incompatible;
+        }
 
         public void EnsureSize(int newSize)
         {
-            if (newSize < 0)
-            {
-                newSize = 0;
-            }
-
-            if (size == newSize && cells != null)
-            {
+            newSize = Math.Max(0, newSize);
+            if (newSize == size && cells != null && cells.Length == (long)size * size)
                 return;
-            }
-
-            bool[] oldCells = cells;
-            int oldSize = size;
-
+            var resized = new bool[checked(newSize * newSize)];
+            int retained = Math.Min(size, newSize);
+            for (int a = 0; a < retained; a++)
+                for (int b = a + 1; b < retained; b++)
+                    resized[a * newSize + b] = resized[b * newSize + a] = IsIncompatible(a, b);
             size = newSize;
-            cells = new bool[size * size];
-
-            if (oldCells == null)
-            {
-                return;
-            }
-
-            for (int a = 0; a < oldSize && a < size; a++)
-            {
-                for (int b = 0; b < oldSize && b < size; b++)
-                {
-                    if (oldCells[a * oldSize + b])
-                    {
-                        cells[a * size + b] = true;
-                    }
-                }
-            }
-        }
-        
-        public bool IsIncompatible(int a, int b)
-        {
-            if (a == b)
-            {
-                return false;
-            }
-
-            if (a < 0 || b < 0 || a >= size || b >= size)
-            {
-                return false;
-            }
-
-            return cells[a * size + b];
+            cells = resized;
         }
 
-        public void SetIncompatible(int a, int b, bool incompatible)
+        public ConflictMatrix Remap(IReadOnlyList<int> oldIndices)
         {
-            if (a == b)
-            {
-                return;
-            }
-
-            if (a < 0 || b < 0 || a >= size || b >= size)
-            {
-                return;
-            }
-
-            cells[a * size + b] = incompatible;
-            cells[b * size + a] = incompatible;
+            var result = new ConflictMatrix();
+            result.EnsureSize(oldIndices.Count);
+            for (int a = 0; a < oldIndices.Count; a++)
+                for (int b = a + 1; b < oldIndices.Count; b++)
+                    result.SetIncompatible(a, b, IsIncompatible(oldIndices[a], oldIndices[b]));
+            return result;
         }
 
         public void Clear()
         {
-            if (cells == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < cells.Length; i++)
-            {
-                cells[i] = false;
-            }
+            if (cells != null)
+                Array.Clear(cells, 0, cells.Length);
         }
 
         public ConflictMatrix Clone()
         {
-            var copy = new ConflictMatrix();
-            copy.size = size;
-
-            if (cells != null)
-            {
-                copy.cells = new bool[cells.Length];
-                for (var i = 0; i < cells.Length; i++)
-                {
-                    copy.cells[i] = cells[i];
-                }
-            }
-            else
-            {
-                copy.cells = Array.Empty<bool>();
-            }
-
-            return copy;
+            return new ConflictMatrix { size = size, cells = cells == null ? null : (bool[])cells.Clone() };
         }
+
+        private bool Contains(int index) => index >= 0 && index < size;
     }
 }
