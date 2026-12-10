@@ -12,4 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4700185a668c414e83d0f1d4fc570511, type: 3}
   m_Name: LocationGraphics
   m_EditorClassIdentifier: 
-  elements: []
+  elements:
+  - Type: 0
+    Prefab: {fileID: 8175401166904279065, guid: 6979446beb87ed54998a36d39b7edb16, type: 3}
+    Scale: 1
+  - Type: 1
+    Prefab: {fileID: 2714561906511831013, guid: 385aa67bfc2e86c4fb0121cc00036568, type: 3}
+    Scale: 1
+  - Type: 2
+    Prefab: {fileID: 8175401166904279065, guid: 6979446beb87ed54998a36d39b7edb16, type: 3}
+    Scale: 1

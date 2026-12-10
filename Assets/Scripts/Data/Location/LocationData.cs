@@ -1,5 +1,6 @@
 ﻿using System;
 using Scripts.Data.Location;
+using UnityEngine;
 
 namespace Scripts.Data
 {
@@ -8,8 +9,7 @@ namespace Scripts.Data
     {
         public string Id = "location";
         public string DisplayName = "Location";
-        public LocationType LocationType;
-        public bool IsBoatStart;
+        public LocationType Type = LocationType.Island;
 
         public LocationData Clone()
         {
