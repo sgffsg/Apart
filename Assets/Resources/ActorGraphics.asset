@@ -22,15 +22,21 @@ MonoBehaviour:
   - Id: grain
     Prefab: {fileID: 4688506794355283794, guid: 66907ea68c31c5a4fa39b342d602af49, type: 3}
     Scale: 1
-  - Id: dog
+  - Id: owl
     Prefab: {fileID: 2797918620151579388, guid: c958ae919fd6acf42b14a67e09ed107a, type: 3}
     Scale: 1
   - Id: cat
     Prefab: {fileID: 4816842822448971576, guid: 3d68c872ec573ad48a2426dd4c3f8fbb, type: 3}
     Scale: 1
-  - Id: goat
+  - Id: frog
     Prefab: {fileID: 2797918620151579388, guid: 2266903d092552d4f946d5eb461bf61d, type: 3}
     Scale: 1
   - Id: wolf
     Prefab: {fileID: 4147230726256649001, guid: 0d3d738ecfd008c4093f3612e184c2a6, type: 3}
+    Scale: 1
+  - Id: rabbit
+    Prefab: {fileID: 4147230726256649001, guid: 1f1f74d2cc13dcb41814243bd3fc8ab9, type: 3}
+    Scale: 1
+  - Id: mouse
+    Prefab: {fileID: 4338600002773496030, guid: 7fb35969831c168488d9f094c3782c70, type: 3}
     Scale: 1
