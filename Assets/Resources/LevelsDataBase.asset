@@ -85,13 +85,9 @@ MonoBehaviour:
       DisplayName: "\u041B\u0438\u0441\u0430"
       StartLocationId: start
       TargetLocationId: finish
-    - Id: grain
-      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
-      StartLocationId: start
-      TargetLocationId: finish
     Conflicts:
-      size: 3
-      cells: 000101010000010000
+      size: 2
+      cells: 00010100
   - LevelName: "\u041F\u0435\u0440\u0435\u0432\u0430\u043B\u043E\u0447\u043D\u044B\u0439
       \u043E\u0441\u0442\u0440\u043E\u0432"
     LevelNumber: 4
