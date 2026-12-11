@@ -288,7 +288,16 @@ namespace Scripts.View
             }
 
             Transform actorTransform = actorViews[actorIndex].transform;
-            bool passenger = state.BoatPassengers.Contains(actorIndex);
+            bool passenger = false;
+            for (int i = 0; i < state.BoatPassengers.Count; i++)
+            {
+                if (state.BoatPassengers[i] != actorIndex)
+                    continue;
+
+                passenger = true;
+                break;
+            }
+
             if (!passenger && Vector3.Distance(actorTransform.position, target) > 2f)
             {
                 actorTransform.position = target;
