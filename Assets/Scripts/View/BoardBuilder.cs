@@ -106,7 +106,7 @@ namespace Scripts.View
                 if (boatRenderer != null) boatHalfDepth = boatRenderer.bounds.extents.z;
             }
 
-            return new Vector3(location.AnchorPosition.x, 0.1f, frontEdge - boatHalfDepth - 0.25f);
+            return new Vector3(location.AnchorPosition.x, 1.1f, frontEdge - boatHalfDepth - 0.25f);
         }
 
         public Vector3 GetBoatCurrentPosition()
