@@ -95,6 +95,7 @@ namespace Scripts.Core
 
             actorLocations[actorIndex] = BoatLocationIndex;
             boatPassengers.Remove(actorIndex);
+            IsComplete = CrossingRules.IsWin(Level, ActorLocations, BoatLocationIndex);
             return true;
         }
 

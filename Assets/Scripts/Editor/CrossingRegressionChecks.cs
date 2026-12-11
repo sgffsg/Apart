@@ -16,6 +16,7 @@ namespace Scripts.Editor
         {
             CheckSolution(CreateChain(3, 1), 7);
             CheckSolution(CreateChain(4, 2), 3);
+            CheckFirstLevelCompletion();
             CheckRejectedMoves();
             CheckConflictRemapping();
             CheckIslands();
@@ -43,6 +44,19 @@ namespace Scripts.Editor
             Require(state.IsComplete && state.Crossings == expectedCrossings, "Replay did not win.");
             state.Reset();
             Require(!state.IsComplete && state.Crossings == 0 && state.PassengerCount == 0, "Reset failed.");
+        }
+
+        private static void CheckFirstLevelCompletion()
+        {
+            LevelsDB database = Resources.Load<LevelsDB>("LevelsDataBase");
+            Require(database != null, "Levels database missing.");
+            LevelData level = database.GetLevel(1);
+            Require(level != null && level.Actors.Count == 1, "First level is not the chicken tutorial.");
+
+            var deliveredInBoat = new CrossingState(level);
+            Require(deliveredInBoat.Board(0) && deliveredInBoat.MoveTo(level.FinishLocationIndex)
+                && deliveredInBoat.IsComplete, "Delivering the chicken did not complete level 1.");
+
         }
 
         private static void CheckRejectedMoves()

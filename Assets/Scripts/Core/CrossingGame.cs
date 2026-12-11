@@ -163,7 +163,11 @@ namespace Scripts.Core
             if (state.IsActorInBoat(actorIndex))
             {
                 if (state.Disembark(actorIndex))
+                {
                     UpdateHud();
+                    if (state.IsComplete)
+                        HandleWin();
+                }
                 return;
             }
 
