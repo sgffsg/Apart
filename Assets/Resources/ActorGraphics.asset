@@ -19,7 +19,10 @@ MonoBehaviour:
   - Id: fox
     Prefab: {fileID: 7359655724910758988, guid: a838ec8ea7d24c544b5e48e5aba36cdc, type: 3}
     Scale: 1
-  - Id: parrot
+  - Id: grain
+    Prefab: {fileID: 1262440479064932, guid: 829a5f61d90ac4c42b217bbfc1b3cea2, type: 3}
+    Scale: 1
+  - Id: owl
     Prefab: {fileID: 1977361067276591308, guid: b5ffc1ea7ddf4994f9618a4311246f44, type: 3}
     Scale: 1
   - Id: cat

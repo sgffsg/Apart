@@ -89,7 +89,24 @@ namespace Scripts.View
             if (locationIndex < 0 || locationIndex >= locationViews.Count || locationViews[locationIndex] == null)
                 return Vector3.zero;
 
-            return locationViews[locationIndex].AnchorPosition + new Vector3(0f, -0.15f, -2.6f);
+            LocationView location = locationViews[locationIndex];
+            float frontEdge = location.AnchorPosition.z - 3.5f;
+            bool foundRenderer = false;
+            foreach (Renderer renderer in location.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.enabled) continue;
+                frontEdge = foundRenderer ? Mathf.Min(frontEdge, renderer.bounds.min.z) : renderer.bounds.min.z;
+                foundRenderer = true;
+            }
+
+            float boatHalfDepth = 0.6f;
+            if (boatTransform != null)
+            {
+                Renderer boatRenderer = boatTransform.GetComponentInChildren<Renderer>();
+                if (boatRenderer != null) boatHalfDepth = boatRenderer.bounds.extents.z;
+            }
+
+            return new Vector3(location.AnchorPosition.x, -0.15f, frontEdge - boatHalfDepth - 0.25f);
         }
 
         public Vector3 GetBoatCurrentPosition()
