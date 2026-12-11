@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LevelsDataBase
   m_EditorClassIdentifier: 
   levels:
-  - LevelName: "\u041F\u0435\u0440\u0432\u044B\u0439 \u043F\u0430\u0441\u0441\u0430\u0436\u0438\u0440"
+  - LevelName: "\u041f\u0435\u0440\u0432\u044b\u0439 \u043f\u0430\u0441\u0441\u0430\u0436\u0438\u0440"
     LevelNumber: 1
     BoatCapacity: 1
     BoatMoveDuration: 0.45
@@ -21,20 +21,311 @@ MonoBehaviour:
     ThreeStarCrossings: 1
     TwoStarCrossings: 3
     Locations:
-    - Id: f1125713a19342478ded290609676ab8
+    - Id: location_0
       DisplayName: "\u0421\u0442\u0430\u0440\u0442"
       Type: 0
-    - Id: 425d0ce429f14b6ea246040ab06d70ae
-      DisplayName: "\u041E\u0441\u0442\u0440\u043E\u0432"
-      Type: 1
-    - Id: d5eebbf145d04119bf3890dedd00c151
-      DisplayName: "\u0424\u0438\u043D\u0438\u0448"
+    - Id: location_1
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
       Type: 2
     Actors:
     - Id: chicken
-      DisplayName: "\u041A\u0443\u0440\u0438\u0446\u0430"
-      StartLocationId: f1125713a19342478ded290609676ab8
-      TargetLocationId: d5eebbf145d04119bf3890dedd00c151
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_1
     Conflicts:
       size: 1
       cells: 00
+  - LevelName: "\u041e\u043f\u0430\u0441\u043d\u043e\u0435 \u0441\u043e\u0441\u0435\u0434\u0441\u0442\u0432\u043e"
+    LevelNumber: 2
+    BoatCapacity: 1
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 3
+    TwoStarCrossings: 5
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_1
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_1
+    Conflicts:
+      size: 2
+      cells: 00010100
+  - LevelName: "\u0426\u0435\u043f\u043e\u0447\u043a\u0430 \u0438\u0437 \u0442\u0440\u0451\u0445"
+    LevelNumber: 3
+    BoatCapacity: 1
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 7
+    TwoStarCrossings: 9
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_1
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_1
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_1
+    Conflicts:
+      size: 3
+      cells: 000100010001000100
+  - LevelName: "\u0414\u0432\u0430 \u043e\u0441\u0442\u0440\u043e\u0432\u0430 \u0438 \u0434\u0432\u0430 \u043c\u0435\u0441\u0442\u0430"
+    LevelNumber: 4
+    BoatCapacity: 2
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 9
+    TwoStarCrossings: 11
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 1"
+      Type: 1
+    - Id: location_2
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 2"
+      Type: 1
+    - Id: location_3
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: wolf
+      DisplayName: "\u0412\u043e\u043b\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    Conflicts:
+      size: 4
+      cells: 00010000010001000001000100000100
+  - LevelName: "\u041f\u044f\u0442\u044b\u0439 \u043f\u0430\u0441\u0441\u0430\u0436\u0438\u0440"
+    LevelNumber: 5
+    BoatCapacity: 2
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 10
+    TwoStarCrossings: 12
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 1"
+      Type: 1
+    - Id: location_2
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: wolf
+      DisplayName: "\u0412\u043e\u043b\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_2
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_2
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_2
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_2
+    - Id: mouse
+      DisplayName: "\u041a\u0440\u044b\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_2
+    Conflicts:
+      size: 5
+      cells: 00010000000100010000000100010000000100010000000100
+  - LevelName: "\u0414\u043b\u0438\u043d\u043d\u044b\u0439 \u043c\u0430\u0440\u0448\u0440\u0443\u0442"
+    LevelNumber: 6
+    BoatCapacity: 2
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 15
+    TwoStarCrossings: 17
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 1"
+      Type: 1
+    - Id: location_2
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 2"
+      Type: 1
+    - Id: location_3
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: wolf
+      DisplayName: "\u0412\u043e\u043b\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    - Id: mouse
+      DisplayName: "\u041a\u0440\u044b\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_3
+    Conflicts:
+      size: 5
+      cells: 00010000000100010000000100010000000100010000000100
+  - LevelName: "\u0422\u0440\u0438 \u043c\u0435\u0441\u0442\u0430 \u0438 \u0441\u0435\u043c\u044c \u0437\u0432\u0435\u0440\u0435\u0439"
+    LevelNumber: 7
+    BoatCapacity: 3
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 20
+    TwoStarCrossings: 22
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 1"
+      Type: 1
+    - Id: location_2
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 2"
+      Type: 1
+    - Id: location_3
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 3"
+      Type: 1
+    - Id: location_4
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: wolf
+      DisplayName: "\u0412\u043e\u043b\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: mouse
+      DisplayName: "\u041a\u0440\u044b\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: cat
+      DisplayName: "\u041a\u043e\u0442"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    - Id: owl
+      DisplayName: "\u041f\u043e\u043f\u0443\u0433\u0430\u0439"
+      StartLocationId: location_0
+      TargetLocationId: location_4
+    Conflicts:
+      size: 7
+      cells: 00010000000000010001000000000001000100000000000100010000000000010001000000000001000100000000000100
+  - LevelName: "\u0411\u043e\u043b\u044c\u0448\u0430\u044f \u044d\u043a\u0441\u043f\u0435\u0434\u0438\u0446\u0438\u044f"
+    LevelNumber: 8
+    BoatCapacity: 3
+    BoatMoveDuration: 0.45
+    AllowEmptyBoat: 1
+    ThreeStarCrossings: 25
+    TwoStarCrossings: 27
+    Locations:
+    - Id: location_0
+      DisplayName: "\u0421\u0442\u0430\u0440\u0442"
+      Type: 0
+    - Id: location_1
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 1"
+      Type: 1
+    - Id: location_2
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 2"
+      Type: 1
+    - Id: location_3
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 3"
+      Type: 1
+    - Id: location_4
+      DisplayName: "\u041e\u0441\u0442\u0440\u043e\u0432 4"
+      Type: 1
+    - Id: location_5
+      DisplayName: "\u0424\u0438\u043d\u0438\u0448"
+      Type: 2
+    Actors:
+    - Id: wolf
+      DisplayName: "\u0412\u043e\u043b\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: fox
+      DisplayName: "\u041b\u0438\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: chicken
+      DisplayName: "\u041a\u0443\u0440\u0438\u0446\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: rabbit
+      DisplayName: "\u041a\u0440\u043e\u043b\u0438\u043a"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: mouse
+      DisplayName: "\u041a\u0440\u044b\u0441\u0430"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: cat
+      DisplayName: "\u041a\u043e\u0442"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    - Id: owl
+      DisplayName: "\u041f\u043e\u043f\u0443\u0433\u0430\u0439"
+      StartLocationId: location_0
+      TargetLocationId: location_5
+    Conflicts:
+      size: 7
+      cells: 00010000000000010001000000000001000100000000000100010000000000010001000000000001000100000000000100
