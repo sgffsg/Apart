@@ -23,6 +23,7 @@ namespace Scripts.View
         private List<int>[] locationActors;
         private Transform boatTransform;
         private Transform contentRoot;
+        private Transform actorStaging;
         private bool boatAnimating;
 
         public Transform BoatTransform => boatTransform;
@@ -33,6 +34,9 @@ namespace Scripts.View
             Clear();
             contentRoot = new GameObject("Board Content").transform;
             contentRoot.SetParent(transform, false);
+            actorStaging = new GameObject("Actor staging").transform;
+            actorStaging.SetParent(contentRoot, false);
+            actorStaging.gameObject.SetActive(false);
             level = levelData;
             state = crossingState;
             actorGraphics = actors;
@@ -56,6 +60,7 @@ namespace Scripts.View
             locationViews.Clear();
             actorViews.Clear();
             boatTransform = null;
+            actorStaging = null;
             state = null;
             boatAnimating = false;
         }
@@ -410,10 +415,7 @@ namespace Scripts.View
                 return null;
             }
 
-            GameObject staging = new GameObject("Actor staging");
-            staging.SetActive(false);
-
-            GameObject result = Instantiate(element.Prefab, staging.transform);
+            GameObject result = Instantiate(element.Prefab, actorStaging);
 
             foreach (var behaviour in result.GetComponentsInChildren<MonoBehaviour>(true))
                 if (behaviour is Polyperfect.Common.Common_WanderScript)
@@ -423,7 +425,6 @@ namespace Scripts.View
                 agent.enabled = false;
 
             result.transform.SetParent(null, false);
-            Destroy(staging);
 
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
             BoardVisuals.EnsureCollider(result);
