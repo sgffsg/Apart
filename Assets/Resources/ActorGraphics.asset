@@ -15,7 +15,7 @@ MonoBehaviour:
   elements:
   - Id: chicken
     Prefab: {fileID: 2820618604926929154, guid: 82d1fda3c9baa1a4cb7cdb02a5cb60e9, type: 3}
-    Scale: 1
+    Scale: 3
   - Id: fox
     Prefab: {fileID: 58765451827010186, guid: a838ec8ea7d24c544b5e48e5aba36cdc, type: 3}
     Scale: 1

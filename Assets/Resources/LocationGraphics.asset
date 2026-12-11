@@ -18,7 +18,7 @@ MonoBehaviour:
     Scale: 0.5
   - Type: 1
     Prefab: {fileID: 5816989015827228174, guid: b6232881e63894c4a9fcae9225bb0813, type: 3}
-    Scale: 1
+    Scale: 0.5
   - Type: 2
     Prefab: {fileID: 5907504269604753563, guid: cb110674e1b5eb94595a8a32e1a8fab3, type: 3}
     Scale: 0.5
