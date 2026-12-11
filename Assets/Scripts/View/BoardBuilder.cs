@@ -260,13 +260,6 @@ namespace Scripts.View
                     actorViews[actorIndex]?.SetInBoat(false);
                     Vector3 target = GetLocationStandPosition(locationIndex, i, actors.Count);
 
-                    ActorView view = actorViews[actorIndex];
-                    if (view != null)
-                    {
-                        target = view.GetWanderTarget(locationIndex, target, 0.38f);
-                        view.Face(target - view.transform.position);
-                    }
-
                     ApplyActorPosition(actorIndex, target, immediate);
                 }
             }
@@ -309,9 +302,7 @@ namespace Scripts.View
                 return;
             }
 
-            actorTransform.position = passenger
-                ? Vector3.Lerp(actorTransform.position, target, 1f - Mathf.Exp(-14f * Time.deltaTime))
-                : Vector3.MoveTowards(actorTransform.position, target, 0.55f * Time.deltaTime);
+            actorTransform.position = Vector3.Lerp(actorTransform.position, target, 1f - Mathf.Exp(-14f * Time.deltaTime));
         }
 
         private Vector3 GetLocationStandPosition(int locationIndex, int slot, int count)
