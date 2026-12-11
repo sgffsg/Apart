@@ -3,6 +3,7 @@ using Scripts.Core;
 using Scripts.Data;
 using Scripts.Data.Actor;
 using Scripts.Data.Level;
+using Scripts.Data.Location;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -106,7 +107,7 @@ namespace Scripts.View
                 if (boatRenderer != null) boatHalfDepth = boatRenderer.bounds.extents.z;
             }
 
-            return new Vector3(location.AnchorPosition.x, 0.6f, frontEdge - boatHalfDepth - 0.25f);
+            return new Vector3(location.AnchorPosition.x, location.AnchorPosition.y + 0.6f, frontEdge - boatHalfDepth - 0.25f);
         }
 
         public Vector3 GetBoatCurrentPosition()
@@ -170,6 +171,8 @@ namespace Scripts.View
                 }
 
                 Vector3 position = BoardLayout.GetLocationPosition(level, i);
+                if (location.Type == LocationType.StartBank || location.Type == LocationType.FinishBank)
+                    position.y += 1f;
                 GameObject locationObject = CreateLocationObject(location);
                 if (locationObject == null)
                 {
