@@ -4,6 +4,7 @@ using Scripts.Data;
 using Scripts.Data.Actor;
 using Scripts.Data.Level;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Scripts.View
 {
@@ -387,9 +388,24 @@ namespace Scripts.View
                 return null;
             }
 
-            GameObject result = Instantiate(element.Prefab);
+            GameObject staging = new GameObject("Actor staging");
+            staging.SetActive(false);
+
+            GameObject result = Instantiate(element.Prefab, staging.transform);
+
+            foreach (var behaviour in result.GetComponentsInChildren<MonoBehaviour>(true))
+                if (behaviour is Polyperfect.Common.Common_WanderScript)
+                    behaviour.enabled = false;
+
+            foreach (var agent in result.GetComponentsInChildren<NavMeshAgent>(true))
+                agent.enabled = false;
+
+            result.transform.SetParent(null, false);
+            Destroy(staging);
+
             result.transform.localScale *= element.Scale <= 0f ? 1f : element.Scale;
             BoardVisuals.EnsureCollider(result);
+
             return result;
         }
 

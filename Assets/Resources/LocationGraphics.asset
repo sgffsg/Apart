@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   elements:
   - Type: 0
-    Prefab: {fileID: 952849478083147476, guid: 3590d420963e02844baf33e9629202b1, type: 3}
+    Prefab: {fileID: 8175401166904279065, guid: 6979446beb87ed54998a36d39b7edb16, type: 3}
     Scale: 1
   - Type: 1
     Prefab: {fileID: 5816989015827228174, guid: b6232881e63894c4a9fcae9225bb0813, type: 3}
