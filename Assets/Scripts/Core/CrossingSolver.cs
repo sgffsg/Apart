@@ -21,7 +21,7 @@ namespace Scripts.Core
             return Solve(level).IsSolvable;
         }
 
-        public static CrossingSolverResult Solve(LevelData level, int maxExpandedStates = 200000)
+        public static CrossingSolverResult Solve(LevelData level, int maxExpandedStates = 1000000)
         {
             CrossingSolverResult result = new CrossingSolverResult();
             if (level == null)
@@ -197,7 +197,7 @@ namespace Scripts.Core
             {
                 if (i > 0)
                     builder.Append(',');
-                builder.Append(state[i]);
+                builder.Append(state[i] == CrossingRules.InBoat ? state[0] : state[i]);
             }
 
             return builder.ToString();

@@ -6,8 +6,6 @@ namespace Scripts.Core
 {
     public static class AssetLoader
     {
-        private static bool loaded;
-
         public static LevelsDB Levels { get; private set; }
         public static ActorGraphics Actors { get; private set; }
         public static LocationGraphics Locations { get; private set; }
@@ -15,10 +13,6 @@ namespace Scripts.Core
 
         public static void Load()
         {
-            if (loaded)
-                return;
-
-            loaded = true;
             Levels = Resources.Load<LevelsDB>(LinkKeeper.levelsDatabase);
             Actors = Resources.Load<ActorGraphics>(LinkKeeper.actorGraphics);
             Locations = Resources.Load<LocationGraphics>(LinkKeeper.locationGraphics);
@@ -27,17 +21,12 @@ namespace Scripts.Core
             if (Levels == null)
                 Debug.LogError("Levels database was not found in Resources at " + LinkKeeper.levelsDatabase + ".");
             if (Actors == null)
-                Debug.LogWarning("Actor graphics catalog was not found. Placeholder actors will be used.");
+                Debug.LogError("Actor graphics catalog was not found.");
             if (Locations == null)
-                Debug.LogWarning("Location graphics catalog was not found. Placeholder locations will be used.");
+                Debug.LogError("Location graphics catalog was not found.");
             if (Boat == null)
-                Debug.LogWarning("Boat graphics catalog was not found. A placeholder boat will be used.");
+                Debug.LogError("Boat graphics catalog was not found.");
         }
 
-        public static void ForceReload()
-        {
-            loaded = false;
-            Load();
-        }
     }
 }

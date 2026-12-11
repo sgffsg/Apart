@@ -10,6 +10,8 @@ namespace Scripts.View
         public string Id;
         public GameObject Prefab;
         public float Scale = 1f;
+        public string IdleState = "Idle";
+        public string ConflictState = "Attack";
     }
 
     [CreateAssetMenu(fileName = "ActorGraphics", menuName = "Apart/Actor Graphics")]

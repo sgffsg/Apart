@@ -74,10 +74,30 @@ namespace Scripts.Core
                 return;
             }
 
-            var solution = CrossingSolver.Solve(level);
-            if (!solution.IsSolvable)
+            var definitionErrors = level.ValidateDefinition();
+            if (definitionErrors.Count > 0)
             {
-                ShowFatal("Уровень не готов к запуску: " + solution.Message);
+                ShowFatal("Уровень не готов к запуску: " + string.Join(" ", definitionErrors));
+                return;
+            }
+
+            if (AssetLoader.Actors == null || AssetLoader.Locations == null || AssetLoader.Boat?.Default?.Prefab == null)
+            {
+                ShowFatal("Не найдены префабы персонажей, локаций или лодки.");
+                return;
+            }
+
+            foreach (var actor in level.Actors)
+            {
+                if (AssetLoader.Actors.Get(actor.Id)?.Prefab != null) continue;
+                ShowFatal("Не найден префаб персонажа: " + actor.Id);
+                return;
+            }
+
+            foreach (var location in level.Locations)
+            {
+                if (AssetLoader.Locations.Get(location.Type)?.Prefab != null) continue;
+                ShowFatal("Не найден префаб локации: " + location.Type);
                 return;
             }
 
@@ -135,7 +155,7 @@ namespace Scripts.Core
         private void BuildHud()
         {
 
-            hud.Initialize(level, AssetLoader.Actors, manager.Data.GetBestStars(levelNumber), levelCount, RestartLevel, GoHome, NextLevel);
+            hud.Initialize(level, AssetLoader.Actors, RestartLevel, GoHome, NextLevel);
         }
 
         private void UpdateHud()
@@ -150,12 +170,18 @@ namespace Scripts.Core
                 return;
 
             Ray ray = gameCamera.ScreenPointToRay(screenPosition);
-            if (!Physics.Raycast(ray, out RaycastHit hit, 250f))
-                return;
-
-            ActorView actorView = hit.collider.GetComponentInParent<ActorView>();
-            if (actorView != null)
-                HandleActorTap(actorView.ActorIndex);
+            RaycastHit[] tapHits = Physics.RaycastAll(ray, 250f);
+            ActorView nearestActor = null;
+            float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < tapHits.Length; i++)
+            {
+                ActorView actor = tapHits[i].collider.GetComponentInParent<ActorView>();
+                if (actor == null || tapHits[i].distance >= nearestDistance) continue;
+                nearestActor = actor;
+                nearestDistance = tapHits[i].distance;
+            }
+            if (nearestActor != null)
+                HandleActorTap(nearestActor.ActorIndex);
         }
 
         private void HandleActorTap(int actorIndex)
@@ -258,12 +284,19 @@ namespace Scripts.Core
             SetPhase(Phase.Won);
             int stars = state.Stars();
             int crossings = state.Crossings;
-            manager.RecordCompletion(levelNumber, crossings, stars, levelCount);
-
-            LevelResultData result = manager.Data.GetResult(levelNumber);
-            int bestCrossings = result == null ? crossings : result.bestCrossings;
+            LevelResultData previous = manager.Data.GetResult(levelNumber);
+            int bestCrossings = previous == null || previous.bestCrossings <= 0
+                ? crossings : Mathf.Min(previous.bestCrossings, crossings);
             bool hasNext = levelNumber < levelCount;
             hud.ShowWin(stars, crossings, bestCrossings, hasNext, NextLevel, RestartLevel, GoHome);
+            try
+            {
+                manager.RecordCompletion(levelNumber, crossings, stars, levelCount);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("Apart: level completed, but saving progress failed: " + exception);
+            }
         }
 
         private void OnPanned(Vector2 delta)
@@ -289,10 +322,7 @@ namespace Scripts.Core
         private void NextLevel()
         {
             if (levelNumber < levelCount)
-            {
                 manager.SelectedLevel = levelNumber + 1;
-                manager.SaveData();
-            }
 
             SceneTransition.LoadScene(LinkKeeper.GameScene);
         }
@@ -312,6 +342,8 @@ namespace Scripts.Core
         {
             SetPhase(Phase.Error);
             Debug.LogError(message);
+            if (hud != null)
+                hud.ShowMessage(message, true);
         }
     }
 }

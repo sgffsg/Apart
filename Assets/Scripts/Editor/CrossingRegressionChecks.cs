@@ -17,6 +17,7 @@ namespace Scripts.Editor
             CheckSolution(CreateChain(3, 1), 7);
             CheckSolution(CreateChain(4, 2), 3);
             CheckFirstLevelCompletion();
+            CheckConfiguredLevels();
             CheckRejectedMoves();
             CheckConflictRemapping();
             CheckIslands();
@@ -57,6 +58,18 @@ namespace Scripts.Editor
             Require(deliveredInBoat.Board(0) && deliveredInBoat.MoveTo(level.FinishLocationIndex)
                 && deliveredInBoat.IsComplete, "Delivering the chicken did not complete level 1.");
 
+        }
+
+        private static void CheckConfiguredLevels()
+        {
+            LevelsDB database = Resources.Load<LevelsDB>("LevelsDataBase");
+            Require(database != null, "Levels database missing.");
+            for (int number = 1; number <= database.GetLastLevelNumber(); number++)
+            {
+                LevelData level = database.GetLevel(number);
+                Require(level != null, "Missing level " + number + ".");
+                CheckSolution(level, level.ThreeStarCrossings);
+            }
         }
 
         private static void CheckRejectedMoves()

@@ -16,8 +16,6 @@ namespace Scripts.UI
 
         private LevelData level;
         private ActorGraphics actorGraphics;
-        private int bestStars;
-        private int levelCount;
         private Action restartAction;
         private Action homeAction;
 
@@ -59,12 +57,10 @@ namespace Scripts.UI
             }
         }
 
-        public void Initialize(LevelData levelData, ActorGraphics graphics, int bestStarsValue, int totalLevels, Action onRestart, Action onHome, Action onNext)
+        public void Initialize(LevelData levelData, ActorGraphics graphics, Action onRestart, Action onHome, Action onNext)
         {
             level = levelData;
             actorGraphics = graphics;
-            bestStars = bestStarsValue;
-            levelCount = totalLevels;
             restartAction = onRestart;
             homeAction = onHome;
 
@@ -99,10 +95,16 @@ namespace Scripts.UI
         public void ShowWin(int stars, int crossings, int bestCrossings, bool hasNext, Action nextAction, Action restart, Action home)
         {
             if (winPanel == null || lossPanel == null)
+            {
+                Debug.LogError("GameHud: winPanel or lossPanel is not assigned.");
                 return;
+            }
 
             winPanel.SetActive(true);
+            winPanel.transform.SetAsLastSibling();
             lossPanel.SetActive(false);
+            if (messagePanel != null)
+                messagePanel.gameObject.SetActive(false);
             lossRestartAction = null;
 
             if (winStars != null)

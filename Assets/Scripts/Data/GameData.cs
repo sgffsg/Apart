@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Scripts.Data
 {
@@ -36,7 +35,7 @@ namespace Scripts.Data
         {
             if (levelResults == null)
             {
-                return new LevelResultData();
+                return null;
             }
             
             for (var i = 0; i < levelResults.Count; i++)

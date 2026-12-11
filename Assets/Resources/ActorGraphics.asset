@@ -15,25 +15,41 @@ MonoBehaviour:
   elements:
   - Id: chicken
     Prefab: {fileID: 2820618604926929154, guid: 82d1fda3c9baa1a4cb7cdb02a5cb60e9, type: 3}
-    Scale: 3
+    Scale: 1
+    IdleState: Idle
+    ConflictState: Attack
   - Id: fox
     Prefab: {fileID: 58765451827010186, guid: a838ec8ea7d24c544b5e48e5aba36cdc, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Attack
   - Id: rabbit
     Prefab: {fileID: 1016435374736042, guid: 69b122cc19161bc47908c71cd75dc515, type: 3}
     Scale: 1
+    IdleState: Rabbit_Idle
+    ConflictState: Rabbit_Jump_Up
   - Id: wolf
     Prefab: {fileID: 4110389905568385177, guid: 3bd169e089b38f745bfd0a1bcd413a94, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Attack
   - Id: cat
     Prefab: {fileID: 1904107386653458, guid: 0ca7c81f5e8d6c64792a13aef1f23bb2, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Cat_Attack
   - Id: mouse
     Prefab: {fileID: 6376353369116998862, guid: 43bd54081aca54f489e4f7d4d14d6ab3, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Attack
   - Id: owl
     Prefab: {fileID: 33020716285531066, guid: b5ffc1ea7ddf4994f9618a4311246f44, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Attack
   - Id: frog
     Prefab: {fileID: 4822514016950882064, guid: 04906f38c0cd14465a28b829240a9b15, type: 3}
     Scale: 1
+    IdleState: Idle
+    ConflictState: Attack

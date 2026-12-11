@@ -25,16 +25,11 @@ namespace Scripts.View
         private Transform boatTransform;
         private Transform contentRoot;
         private Transform actorStaging;
+        private Vector3[] boatPositions;
         private bool boatAnimating;
-
-        public Transform BoatTransform => boatTransform;
-        public bool BoatAnimating => boatAnimating;
 
         public void Build(LevelData levelData, CrossingState crossingState, ActorGraphics actors, LocationGraphics locations, BoatGraphics boat)
         {
-#if UNITY_EDITOR
-            UnityEditor.Selection.objects = System.Array.Empty<UnityEngine.Object>();
-#endif
             Clear();
             contentRoot = new GameObject("Board Content").transform;
             contentRoot.SetParent(transform, false);
@@ -51,6 +46,9 @@ namespace Scripts.View
             BuildLocations();
             BuildActors();
             BuildBoat();
+            CacheBoatPositions();
+            if (boatTransform != null)
+                boatTransform.position = GetBoatPosition(state.BoatLocationIndex);
             InitializeTargets();
         }
 
@@ -65,6 +63,7 @@ namespace Scripts.View
             actorViews.Clear();
             boatTransform = null;
             actorStaging = null;
+            boatPositions = null;
             state = null;
             boatAnimating = false;
         }
@@ -90,19 +89,13 @@ namespace Scripts.View
 
         public Vector3 GetBoatPosition(int locationIndex)
         {
-            if (locationIndex < 0 || locationIndex >= locationViews.Count || locationViews[locationIndex] == null)
-                return Vector3.zero;
+            return boatPositions != null && locationIndex >= 0 && locationIndex < boatPositions.Length
+                ? boatPositions[locationIndex] : Vector3.zero;
+        }
 
-            LocationView location = locationViews[locationIndex];
-            float frontEdge = location.AnchorPosition.z - 3.5f;
-            bool foundRenderer = false;
-            foreach (Renderer renderer in location.GetComponentsInChildren<Renderer>())
-            {
-                if (!renderer.enabled) continue;
-                frontEdge = foundRenderer ? Mathf.Min(frontEdge, renderer.bounds.min.z) : renderer.bounds.min.z;
-                foundRenderer = true;
-            }
-
+        private void CacheBoatPositions()
+        {
+            boatPositions = new Vector3[locationViews.Count];
             float boatHalfDepth = 0.6f;
             if (boatTransform != null)
             {
@@ -110,17 +103,21 @@ namespace Scripts.View
                 if (boatRenderer != null) boatHalfDepth = boatRenderer.bounds.extents.z;
             }
 
-            return new Vector3(location.AnchorPosition.x, location.AnchorPosition.y + 0.6f, frontEdge - boatHalfDepth - 0.25f);
+            for (int i = 0; i < locationViews.Count; i++)
+            {
+                LocationView location = locationViews[i];
+                if (location == null) continue;
+                float frontEdge = location.AnchorPosition.z - 3.5f;
+                foreach (Renderer renderer in location.GetComponentsInChildren<Renderer>())
+                    if (renderer.enabled) frontEdge = Mathf.Min(frontEdge, renderer.bounds.min.z);
+                boatPositions[i] = new Vector3(location.AnchorPosition.x,
+                    location.AnchorPosition.y + 0.6f, frontEdge - boatHalfDepth - 0.25f);
+            }
         }
 
         public Vector3 GetBoatCurrentPosition()
         {
             return boatTransform == null ? Vector3.zero : boatTransform.position;
-        }
-
-        public void SetBoatAnimating(bool animating)
-        {
-            boatAnimating = animating;
         }
 
         public void SetBoatPosition(Vector3 position)
@@ -228,6 +225,8 @@ namespace Scripts.View
                     view = actorObject.AddComponent<ActorView>();
                 view.ActorIndex = i;
                 view.Board = this;
+                ActorElement graphics = actorGraphics.Get(actor.Id);
+                view.ConfigureAnimations(graphics.IdleState, graphics.ConflictState);
                 actorViews.Add(view);
             }
         }
@@ -244,7 +243,6 @@ namespace Scripts.View
             boatObject.name = "Boat";
             boatObject.transform.SetParent(contentRoot, false);
             boatTransform = boatObject.transform;
-            boatTransform.position = GetBoatPosition(state == null ? 0 : state.BoatLocationIndex);
 
             if (boatObject.GetComponent<BoatView>() == null)
                 boatObject.AddComponent<BoatView>();
