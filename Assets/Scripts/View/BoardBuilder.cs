@@ -84,7 +84,7 @@ namespace Scripts.View
             if (locationIndex < 0 || locationIndex >= locationViews.Count || locationViews[locationIndex] == null)
                 return Vector3.zero;
 
-            return locationViews[locationIndex].AnchorPosition + new Vector3(0f, -0.15f, -4f);
+            return locationViews[locationIndex].AnchorPosition + new Vector3(0f, -0.15f, -2.6f);
         }
 
         public Vector3 GetBoatCurrentPosition()
@@ -254,7 +254,14 @@ namespace Scripts.View
                     int actorIndex = actors[i];
                     actorViews[actorIndex]?.SetInBoat(false);
                     Vector3 target = GetLocationStandPosition(locationIndex, i, actors.Count);
-                    target += new Vector3(Mathf.Sin(Time.time * 0.8f + actorIndex * 2f) * 0.16f, 0f, Mathf.Cos(Time.time * 0.7f + actorIndex) * 0.12f);
+
+                    ActorView view = actorViews[actorIndex];
+                    if (view != null)
+                    {
+                        target = view.GetWanderTarget(locationIndex, target, 0.38f);
+                        view.Face(target - view.transform.position);
+                    }
+
                     ApplyActorPosition(actorIndex, target, immediate);
                 }
             }
@@ -280,11 +287,17 @@ namespace Scripts.View
                 return;
             }
 
-            target.y += Mathf.Sin(Time.time * 2.2f + actorIndex * 0.9f) * 0.035f;
-
             Transform actorTransform = actorViews[actorIndex].transform;
-            float blend = 1f - Mathf.Exp(-14f * Time.deltaTime);
-            actorTransform.position = Vector3.Lerp(actorTransform.position, target, blend);
+            bool passenger = state.BoatPassengers.Contains(actorIndex);
+            if (!passenger && Vector3.Distance(actorTransform.position, target) > 2f)
+            {
+                actorTransform.position = target;
+                return;
+            }
+
+            actorTransform.position = passenger
+                ? Vector3.Lerp(actorTransform.position, target, 1f - Mathf.Exp(-14f * Time.deltaTime))
+                : Vector3.MoveTowards(actorTransform.position, target, 0.55f * Time.deltaTime);
         }
 
         private Vector3 GetLocationStandPosition(int locationIndex, int slot, int count)
@@ -292,7 +305,7 @@ namespace Scripts.View
             if (locationIndex < 0 || locationIndex >= locationViews.Count || locationViews[locationIndex] == null)
                 return Vector3.zero;
 
-            Vector3 basePosition = locationViews[locationIndex].AnchorPosition + new Vector3(0f, 0.95f, 0f);
+            Vector3 basePosition = locationViews[locationIndex].AnchorPosition + new Vector3(0f, 0.35f, 0f);
             if (count <= 1)
                 return basePosition;
 
