@@ -32,6 +32,9 @@ namespace Scripts.View
 
         public void Build(LevelData levelData, CrossingState crossingState, ActorGraphics actors, LocationGraphics locations, BoatGraphics boat)
         {
+#if UNITY_EDITOR
+            UnityEditor.Selection.objects = System.Array.Empty<UnityEngine.Object>();
+#endif
             Clear();
             contentRoot = new GameObject("Board Content").transform;
             contentRoot.SetParent(transform, false);

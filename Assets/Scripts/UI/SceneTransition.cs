@@ -22,6 +22,10 @@ namespace Scripts.UI
                 return;
             }
 
+#if UNITY_EDITOR
+            UnityEditor.Selection.objects = System.Array.Empty<UnityEngine.Object>();
+#endif
+
             EnsureInstance();
             if (instance == null)
             {
