@@ -86,7 +86,7 @@ MonoBehaviour:
       StartLocationId: start
       TargetLocationId: finish
     - Id: grain
-      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
       StartLocationId: start
       TargetLocationId: finish
     Conflicts:
@@ -120,7 +120,7 @@ MonoBehaviour:
       StartLocationId: start
       TargetLocationId: finish
     - Id: grain
-      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
       StartLocationId: start
       TargetLocationId: finish
     Conflicts:
@@ -154,7 +154,7 @@ MonoBehaviour:
       StartLocationId: start
       TargetLocationId: finish
     - Id: grain
-      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
       StartLocationId: start
       TargetLocationId: finish
     - Id: rabbit
@@ -195,7 +195,7 @@ MonoBehaviour:
       StartLocationId: start
       TargetLocationId: finish
     - Id: grain
-      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
       StartLocationId: start
       TargetLocationId: finish
     - Id: rabbit
@@ -239,7 +239,7 @@ MonoBehaviour:
       StartLocationId: start
       TargetLocationId: finish
     - Id: grain
-      DisplayName: "\u0417\u0435\u0440\u043D\u043E"
+      DisplayName: "\u041A\u0440\u043E\u043B\u0438\u043A"
       StartLocationId: start
       TargetLocationId: finish
     - Id: rabbit

@@ -23,9 +23,6 @@ namespace Scripts.View
         private Transform boatTransform;
         private Transform contentRoot;
         private bool boatAnimating;
-        private float shakeTime;
-        private int shakeFirst = -1;
-        private int shakeSecond = -1;
 
         public Transform BoatTransform => boatTransform;
         public bool BoatAnimating => boatAnimating;
@@ -60,7 +57,6 @@ namespace Scripts.View
             boatTransform = null;
             state = null;
             boatAnimating = false;
-            shakeTime = 0;
         }
 
         public System.Collections.IEnumerator AnimateCrossing(int destination, float duration)
@@ -106,11 +102,18 @@ namespace Scripts.View
                 boatTransform.position = position;
         }
 
-        public void ShakeActors(int first, int second, float duration = 0.5f)
+        public void PlayConflictAttack(int first, int second)
         {
-            shakeFirst = first;
-            shakeSecond = second;
-            shakeTime = duration;
+
+            if (first >= 0 && first < actorViews.Count && actorViews[first] != null)
+            {
+                actorViews[first].PlayAttack();
+            }
+
+            if (second >= 0 && second < actorViews.Count && actorViews[second] != null)
+            {
+                actorViews[second].PlayAttack();
+            }
         }
 
         private void BuildWater()
@@ -223,12 +226,6 @@ namespace Scripts.View
             UpdateActorPositions(true);
         }
 
-        private void Update()
-        {
-            if (shakeTime > 0f)
-                shakeTime -= Time.deltaTime;
-        }
-
         private void LateUpdate()
         {
             if (state == null || level == null || boatTransform == null)
@@ -254,7 +251,9 @@ namespace Scripts.View
                 for (int i = 0; i < actors.Count; i++)
                 {
                     int actorIndex = actors[i];
+                    actorViews[actorIndex]?.SetInBoat(false);
                     Vector3 target = GetLocationStandPosition(locationIndex, i, actors.Count);
+                    target += new Vector3(Mathf.Sin(Time.time * 0.8f + actorIndex * 2f) * 0.16f, 0f, Mathf.Cos(Time.time * 0.7f + actorIndex) * 0.12f);
                     ApplyActorPosition(actorIndex, target, immediate);
                 }
             }
@@ -263,6 +262,7 @@ namespace Scripts.View
             for (int i = 0; i < passengerCount; i++)
             {
                 int actorIndex = state.BoatPassengers[i];
+                actorViews[actorIndex]?.SetInBoat(true);
                 Vector3 target = GetBoatStandPosition(i, passengerCount);
                 ApplyActorPosition(actorIndex, target, immediate);
             }
@@ -280,8 +280,6 @@ namespace Scripts.View
             }
 
             target.y += Mathf.Sin(Time.time * 2.2f + actorIndex * 0.9f) * 0.035f;
-            if (shakeTime > 0f && (actorIndex == shakeFirst || actorIndex == shakeSecond))
-                target += new Vector3(Mathf.Sin(Time.time * 70f) * 0.12f, 0f, Mathf.Cos(Time.time * 58f) * 0.08f);
 
             Transform actorTransform = actorViews[actorIndex].transform;
             float blend = 1f - Mathf.Exp(-14f * Time.deltaTime);

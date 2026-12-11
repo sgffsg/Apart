@@ -176,7 +176,6 @@ namespace Scripts.Core
                 else
                 {
                     hud.ShowMessage("В лодке нет свободного места.", true);
-                    board.ShakeActors(actorIndex, -1, 0.3f);
                 }
 
                 return;
@@ -244,7 +243,7 @@ namespace Scripts.Core
             SetPhase(Phase.Lost);
 
             if (board != null)
-                board.ShakeActors(first, second, 0.55f);
+                board.PlayConflictAttack(first, second);
 
             if (hud != null)
                 hud.ShowConflictLoss(level.GetActor(first), level.GetActor(second), 2.6f, RestartLevel);
