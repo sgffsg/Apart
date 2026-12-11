@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   elements:
   - Type: 0
-    Prefab: {fileID: 8175401166904279065, guid: 6979446beb87ed54998a36d39b7edb16, type: 3}
+    Prefab: {fileID: 5907504269604753563, guid: cb110674e1b5eb94595a8a32e1a8fab3, type: 3}
     Scale: 1
   - Type: 1
     Prefab: {fileID: 5816989015827228174, guid: b6232881e63894c4a9fcae9225bb0813, type: 3}
     Scale: 1
   - Type: 2
-    Prefab: {fileID: 8175401166904279065, guid: 6979446beb87ed54998a36d39b7edb16, type: 3}
+    Prefab: {fileID: 5907504269604753563, guid: cb110674e1b5eb94595a8a32e1a8fab3, type: 3}
     Scale: 1
