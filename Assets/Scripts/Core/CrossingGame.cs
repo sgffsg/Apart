@@ -155,7 +155,7 @@ namespace Scripts.Core
         private void BuildHud()
         {
 
-            hud.Initialize(level, AssetLoader.Actors, RestartLevel, GoHome, NextLevel);
+            hud.Initialize(level, RestartLevel, GoHome, NextLevel);
         }
 
         private void UpdateHud()

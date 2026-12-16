@@ -4,7 +4,6 @@ using System.Text;
 using Scripts.Data.Actor;
 using Scripts.Data.Conflict;
 using Scripts.Data.Level;
-using Scripts.View;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +14,6 @@ namespace Scripts.UI
         private static readonly Color TextColor = new Color(0.956f, 0.969f, 0.984f);
 
         private LevelData level;
-        private ActorGraphics actorGraphics;
         private Action restartAction;
         private Action homeAction;
 
@@ -57,10 +55,9 @@ namespace Scripts.UI
             }
         }
 
-        public void Initialize(LevelData levelData, ActorGraphics graphics, Action onRestart, Action onHome, Action onNext)
+        public void Initialize(LevelData levelData, Action onRestart, Action onHome, Action onNext)
         {
             level = levelData;
-            actorGraphics = graphics;
             restartAction = onRestart;
             homeAction = onHome;
 
@@ -146,8 +143,10 @@ namespace Scripts.UI
 
         public void ShowConflictLoss(ActorData first, ActorData second)
         {
-            string message = ColorTag(first) + " и " + ColorTag(second) + " не могут остаться вместе.";
+            string message = ActorName(first) + " и " + ActorName(second) + " не могут остаться вместе.";
             ShowMessage(message, true);
+            if (messageText != null)
+                messageText.color = TextColor;
         }
 
         private void Wire(Action onNext)
@@ -209,7 +208,7 @@ namespace Scripts.UI
                     if (count > 0)
                         builder.Append('\n');
 
-                    builder.Append(ColorTag(a)).Append(" ⚔ ").Append(ColorTag(b));
+                    builder.Append(ActorName(a)).Append(" ⚔ ").Append(ActorName(b));
                     count++;
                 }
             }
@@ -220,17 +219,10 @@ namespace Scripts.UI
             return builder.ToString();
         }
 
-        private string ColorTag(ActorData actor)
+        private static string ActorName(ActorData actor)
         {
-            if (actor == null)
-                return "?";
-
-            Color color = actorGraphics == null ? Color.white : actorGraphics.GetColor(actor.Id);
-            Color.RGBToHSV(color, out float hue, out float saturation, out float brightness);
-            color = Color.HSVToRGB(hue, saturation, Mathf.Max(brightness, 0.75f));
-            string hex = ColorUtility.ToHtmlStringRGB(color);
-            string name = (actor.DisplayName ?? actor.Id ?? "?").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
-            return "<color=#" + hex + ">" + name + "</color>";
+            return (actor?.DisplayName ?? actor?.Id ?? "?")
+                .Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
         }
 
         private void ConfigureButton(Button button, Action action)
