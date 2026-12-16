@@ -144,10 +144,10 @@ namespace Scripts.UI
             lossRoutine = StartCoroutine(RestartAfterLoss(restartDelay));
         }
 
-        public void ShowConflictLoss(ActorData first, ActorData second, float restartDelay, Action restart)
+        public void ShowConflictLoss(ActorData first, ActorData second)
         {
             string message = ColorTag(first) + " и " + ColorTag(second) + " не могут остаться вместе.";
-            ShowLoss(message, restartDelay, restart);
+            ShowMessage(message, true);
         }
 
         private void Wire(Action onNext)

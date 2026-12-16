@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Scripts.Core;
 using Scripts.Data;
@@ -27,6 +28,8 @@ namespace Scripts.View
         private Transform actorStaging;
         private Vector3[] boatPositions;
         private bool boatAnimating;
+        private ActorView conflictFirst;
+        private ActorView conflictSecond;
 
         public void Build(LevelData levelData, CrossingState crossingState, ActorGraphics actors, LocationGraphics locations, BoatGraphics boat)
         {
@@ -66,9 +69,11 @@ namespace Scripts.View
             boatPositions = null;
             state = null;
             boatAnimating = false;
+            conflictFirst = null;
+            conflictSecond = null;
         }
 
-        public System.Collections.IEnumerator AnimateCrossing(int destination, float duration)
+        public IEnumerator AnimateCrossing(int destination, float duration)
         {
             boatAnimating = true;
             Vector3 origin = GetBoatCurrentPosition();
@@ -126,18 +131,86 @@ namespace Scripts.View
                 boatTransform.position = position;
         }
 
-        public void PlayConflictAttack(int first, int second)
+        public IEnumerator AnimateConflict(int first, int second, int destination, CameraRig cameraRig)
         {
+            const float departureDuration = 0.3f;
+            conflictFirst = actorViews[first];
+            conflictSecond = actorViews[second];
+            Vector3 boatStart = GetBoatCurrentPosition();
+            Vector3 boatDirection = (GetBoatPosition(destination) - boatStart).normalized;
+            boatAnimating = true;
 
-            if (first >= 0 && first < actorViews.Count && actorViews[first] != null)
+            if (conflictFirst == null || conflictSecond == null)
             {
-                actorViews[first].PlayAttack();
+                yield return new WaitForSecondsRealtime(1.4f);
+                yield break;
             }
 
-            if (second >= 0 && second < actorViews.Count && actorViews[second] != null)
+            Transform firstActor = conflictFirst.transform;
+            Transform secondActor = conflictSecond.transform;
+            Vector3 firstStart = firstActor.position;
+            Vector3 secondStart = secondActor.position;
+            Vector3 direction = Vector3.ProjectOnPlane(secondStart - firstStart, Vector3.up).normalized;
+            Quaternion firstRotation = firstActor.rotation;
+            Quaternion secondRotation = secondActor.rotation;
+            Quaternion firstFacing = firstRotation;
+            Quaternion secondFacing = secondRotation;
+            if (direction.sqrMagnitude > 0f)
             {
-                actorViews[second].PlayAttack();
+                firstFacing = Quaternion.LookRotation(direction);
+                secondFacing = Quaternion.LookRotation(-direction);
             }
+
+            TextMesh firstMarker = CreateConflictMarker(firstActor);
+            TextMesh secondMarker = CreateConflictMarker(secondActor);
+            IEnumerator focus = cameraRig.FocusConflict(firstStart, secondStart, departureDuration);
+
+            for (float elapsed = 0f; elapsed < departureDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                focus.MoveNext();
+                float progress = Mathf.SmoothStep(0f, 1f, elapsed / departureDuration);
+                SetBoatPosition(boatStart + boatDirection * (0.85f * progress));
+                firstActor.rotation = Quaternion.Slerp(firstRotation, firstFacing, progress);
+                secondActor.rotation = Quaternion.Slerp(secondRotation, secondFacing, progress);
+                yield return null;
+            }
+
+            while (focus.MoveNext())
+                yield return null;
+            SetBoatPosition(boatStart + boatDirection * 0.85f);
+
+            firstActor.rotation = firstFacing;
+            secondActor.rotation = secondFacing;
+
+            conflictFirst.PlayAttack();
+            conflictSecond.PlayAttack();
+            float reach = Vector3.Distance(firstStart, secondStart) * 0.38f;
+            for (float elapsed = 0f; elapsed < 1.1f; elapsed += Time.unscaledDeltaTime)
+            {
+                float lunge = Mathf.Sin(Mathf.PI * Mathf.Clamp01(elapsed / 0.65f));
+                firstActor.position = firstStart + direction * (reach * lunge);
+                secondActor.position = secondStart - direction * (reach * lunge);
+                float pulse = 1f + 0.25f * lunge;
+                firstMarker.transform.localScale = Vector3.one * pulse;
+                secondMarker.transform.localScale = Vector3.one * pulse;
+                yield return null;
+            }
+
+            firstActor.position = firstStart;
+            secondActor.position = secondStart;
+        }
+
+        private TextMesh CreateConflictMarker(Transform actor)
+        {
+            float top = actor.position.y;
+            foreach (Renderer renderer in actor.GetComponentsInChildren<Renderer>())
+                top = Mathf.Max(top, renderer.bounds.max.y);
+
+            Vector3 position = new Vector3(actor.position.x, top + 0.35f, actor.position.z);
+            TextMesh marker = BoardVisuals.CreateWorldLabel(actor, "!", position);
+            marker.characterSize = 0.2f / Mathf.Max(0.01f, actor.lossyScale.y);
+            marker.color = new Color(1f, 0.35f, 0.15f);
+            return marker;
         }
 
         private void BuildWater()
@@ -298,6 +371,9 @@ namespace Scripts.View
         private void ApplyActorPosition(int actorIndex, Vector3 target, bool immediate)
         {
             if (actorIndex < 0 || actorIndex >= actorViews.Count || actorViews[actorIndex] == null)
+                return;
+
+            if (actorViews[actorIndex] == conflictFirst || actorViews[actorIndex] == conflictSecond)
                 return;
 
             if (immediate)

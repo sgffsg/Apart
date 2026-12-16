@@ -232,7 +232,8 @@ namespace Scripts.Core
             {
                 if (state.HasConflictAtBoatLocation(out int first, out int second))
                 {
-                    HandleLoss(first, second);
+                    SetPhase(Phase.Lost);
+                    StartCoroutine(AnimateLoss(first, second, destination));
                     return;
                 }
 
@@ -268,15 +269,11 @@ namespace Scripts.Core
             SetPhase(Phase.Playing);
         }
 
-        private void HandleLoss(int first, int second)
+        private IEnumerator AnimateLoss(int first, int second, int destination)
         {
-            SetPhase(Phase.Lost);
-
-            if (board != null)
-                board.PlayConflictAttack(first, second);
-
-            if (hud != null)
-                hud.ShowConflictLoss(level.GetActor(first), level.GetActor(second), 2.6f, RestartLevel);
+            hud.ShowConflictLoss(level.GetActor(first), level.GetActor(second));
+            yield return board.AnimateConflict(first, second, destination, cameraRig);
+            RestartLevel();
         }
 
         private void HandleWin()

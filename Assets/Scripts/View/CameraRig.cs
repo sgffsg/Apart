@@ -46,6 +46,27 @@ namespace Scripts.View
             panLimitMax = home + new Vector3(spanX * 0.5f + 4f, 0f, 4f);
         }
 
+        public System.Collections.IEnumerator FocusConflict(Vector3 first, Vector3 second, float duration)
+        {
+            Vector3 center = (first + second) * 0.5f + Vector3.up;
+            Vector3 start = transform.position;
+            Vector3 target = center - transform.forward * Vector3.Dot(center - start, transform.forward);
+            float startSize = targetCamera.orthographicSize;
+            float pairWidth = Mathf.Abs(Vector3.Dot(second - first, transform.right));
+            float targetSize = Mathf.Max(2.6f, (pairWidth * 0.5f + 1.4f) / targetCamera.aspect);
+
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                float blend = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                transform.position = Vector3.Lerp(start, target, blend);
+                targetCamera.orthographicSize = Mathf.Lerp(startSize, targetSize, blend);
+                yield return null;
+            }
+
+            transform.position = target;
+            targetCamera.orthographicSize = targetSize;
+        }
+
         public void Pan(Vector2 screenDelta)
         {
             if (targetCamera == null)

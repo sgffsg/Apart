@@ -50,8 +50,9 @@ namespace Scripts.View
 
         public void PlayAttack()
         {
-            if (animator != null)
+            if (animator != null && HasState(conflictState))
             {
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.CrossFade(conflictState, 0.1f);
             }
         }

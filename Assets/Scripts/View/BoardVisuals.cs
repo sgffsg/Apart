@@ -29,7 +29,7 @@ namespace Scripts.View
                 bounds.size.z / Mathf.Max(0.0001f, Mathf.Abs(lossyScale.z)));
         }
 
-        public static void CreateWorldLabel(Transform parent, string text, Vector3 position)
+        public static TextMesh CreateWorldLabel(Transform parent, string text, Vector3 position)
         {
             string content = string.IsNullOrEmpty(text) ? "?" : text;
             GameObject labelObject = new GameObject("Label_" + content, typeof(TextMesh));
@@ -50,6 +50,7 @@ namespace Scripts.View
                 renderer.sharedMaterial = textMesh.font.material;
 
             labelObject.AddComponent<Billboard>();
+            return textMesh;
         }
 
         private static Font cachedFont;
